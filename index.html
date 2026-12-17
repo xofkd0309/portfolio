@@ -29,8 +29,8 @@
 
   <style>
     ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-track { background: #F5F5F4; }
-    ::-webkit-scrollbar-thumb { background: #A8A29E; }
+    ::-webkit-scrollbar-track { background: #F3F7F5; }
+    ::-webkit-scrollbar-thumb { background: #9BB2A7; }
 
     /* ⭐️ 한글 텍스트 단어 단위 자연스러운 줄바꿈 보장 (글자 쪼개짐 방지) ⭐️ */
     h1, h2, h3, h4, .break-keep, [id^="card-title-"], [id^="card-concept-"], #modal-title, #modal-concept {
@@ -114,273 +114,319 @@
     }
   </style>
 </head>
-<body class="bg-[#FAF8F5] text-stone-900 antialiased font-sans pb-24">
+<body class="bg-[#FFFFFF] text-[#3B4A44] antialiased font-sans pb-20 lg:pb-0">
 
   <!-- ========================================== -->
-  <!-- ⭐️ 웹 전용 레이아웃 (인쇄 시 완전히 소멸) ⭐️ -->
+  <!-- ⭐️ 웹 전용 레이아웃 (좌측 사이드바 룩북 · 인쇄 시 소멸) ⭐️ -->
   <!-- ========================================== -->
-  <div id="web-layout">
+  <div id="web-layout" class="min-h-screen flex flex-col lg:flex-row">
 
-    <!-- ⭐️ [최상단 포트폴리오 안내 띠 배너] ⭐️ -->
-    <div class="bg-stone-950 text-white text-xs py-2 px-6 border-b border-stone-800">
-      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3 text-[11px] sm:text-xs font-mono">
-        <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span class="font-bold text-white tracking-wider">SPATIAL DESIGN &amp; INTERIOR ARCHITECTURE</span>
+    <!-- ⭐️ [모바일 전용 상단 고정 헤더 (스마트폰 360~390px 최적화)] ⭐️ -->
+    <header class="lg:hidden sticky top-0 z-40 bg-[#F3F7F5]/95 backdrop-blur-md border-b border-[#D6E1DC] px-4 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 cursor-pointer select-none min-w-0" onclick="onSecretLogoClick()" title="PORTFOLIO (관리자 모드: 3회 클릭)">
+          <span class="w-2.5 h-2.5 bg-[#3A7D6B] shrink-0"></span>
+          <div class="truncate">
+            <span id="mobile-header-name" class="text-sm font-bold tracking-tight text-[#3B4A44] font-display">김태랑</span>
+            <span class="text-[10px] font-mono text-[#6E827A] ml-1.5">PORTFOLIO</span>
+          </div>
         </div>
-        <div class="flex items-center gap-3">
-          <span class="text-stone-400">신입 실내건축 디자이너 입사지원 공식 포트폴리오</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            onclick="generatePDF('resume')"
+            class="px-2.5 py-1.5 bg-white border border-[#BFCFCA] text-[#3B4A44] text-[11px] font-semibold cursor-pointer"
+          >
+            📄 이력서
+          </button>
+          <button
+            onclick="generatePDF('portfolio')"
+            class="px-2.5 py-1.5 bg-[#3A7D6B] text-[#FFFFFF] text-[11px] font-semibold cursor-pointer"
+          >
+            📥 북 PDF
+          </button>
         </div>
       </div>
-    </div>
+    </header>
 
-    <!-- Header -->
-    <header class="bg-white/95 backdrop-blur-md border-b border-stone-200 py-3.5 sticky top-0 z-40">
-      <div class="max-w-7xl mx-auto px-6 sm:px-8 flex items-center justify-between">
-        <div class="flex flex-col">
-          <div class="flex items-center gap-2.5 cursor-pointer select-none" onclick="onSecretLogoClick()" title="KD Portfolio">
-            <span class="w-3 h-3 bg-stone-900"></span>
-            <span class="text-xl sm:text-2xl font-bold tracking-tight text-stone-950 font-display">
+    <!-- ⭐️ [데스크톱 좌측 고정 사이드바 (Clean Sage Mist #F3F7F5)] ⭐️ -->
+    <aside class="hidden lg:flex lg:flex-col lg:justify-between lg:w-[295px] xl:w-[320px] lg:shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto bg-[#F3F7F5] border-r border-[#D6E1DC] p-7 xl:p-8 z-30">
+      <div class="space-y-8">
+        <!-- 브랜드 & 지원자 로고 (3회 클릭 시 관리자 인증) -->
+        <div class="space-y-2 pb-6 border-b border-[#D3DFD9]">
+          <div class="flex items-center gap-2.5 cursor-pointer select-none group" onclick="onSecretLogoClick()" title="PORTFOLIO">
+            <span class="w-3 h-3 bg-[#3A7D6B] group-hover:bg-[#3A7D6B] transition-colors"></span>
+            <span class="text-xl font-extrabold tracking-tight text-[#3B4A44] font-display">
               PORTFOLIO
             </span>
-            <span class="px-2 py-0.5 text-[10px] uppercase font-mono tracking-wider bg-stone-100 text-stone-800 border border-stone-300 font-bold">
-              Selected Works
-            </span>
           </div>
-          <span class="text-[10px] tracking-[0.2em] text-stone-500 uppercase ml-5 font-mono">
-            Junior Interior Architect Portfolio
-          </span>
+          <div class="pl-5 space-y-0.5">
+            <p id="sidebar-name" class="text-sm font-bold text-[#3B4A44]">김태랑</p>
+            <p id="sidebar-title" class="text-xs text-[#6E827A]">신입 실내건축 디자이너</p>
+          </div>
         </div>
 
-        <nav class="hidden md:flex items-center space-x-7 text-xs font-semibold uppercase tracking-wider text-stone-600">
-          <a href="#portfolio" id="web-nav-portfolio" class="hover:text-stone-950 transition-colors">핵심 프로젝트 보기</a>
-          <a href="#designer-profile" class="hover:text-stone-950 transition-colors">지원자 프로필 (Profile)</a>
-          <div class="flex items-center gap-2">
-            <button 
+        <!-- 세로 프로젝트 퀵 인덱스 네비게이션 -->
+        <nav class="space-y-3">
+          <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.2em] text-[#6A7D75]">
+            <span>Archive Index</span>
+            <span id="sidebar-project-count">01 — 04</span>
+          </div>
+          <ul id="sidebar-project-nav" class="space-y-1 text-xs">
+            <!-- renderProjects()에서 동적 생성 -->
+          </ul>
+          <div class="pt-3 mt-3 border-t border-[#D3DFD9]">
+            <a href="#designer-profile" id="web-nav-portfolio" class="flex items-center justify-between py-2 px-2.5 text-xs font-semibold text-[#4F615A] hover:text-[#3B4A44] hover:bg-[#E3EEE9]/70 transition-colors">
+              <span>Profile · 지원자 소개</span>
+              <span class="font-mono text-[10px] text-[#3A7D6B]">↓</span>
+            </a>
+          </div>
+        </nav>
+
+        <!-- 사용 소프트웨어 요약 -->
+        <div class="space-y-2 pt-2">
+          <span class="text-[10px] font-mono uppercase tracking-[0.2em] text-[#6A7D75] block">Tools &amp; Pipeline</span>
+          <div id="sidebar-software" class="flex flex-wrap gap-1.5 text-[11px] font-mono">
+            <span class="px-2 py-0.5 bg-[#FFFFFF]/80 border border-[#D3DFD9] text-[#4F615A]">AutoCAD</span>
+            <span class="px-2 py-0.5 bg-[#FFFFFF]/80 border border-[#D3DFD9] text-[#4F615A]">SketchUp</span>
+            <span class="px-2 py-0.5 bg-[#FFFFFF]/80 border border-[#D3DFD9] text-[#4F615A]">D5 Render</span>
+            <span class="px-2 py-0.5 bg-[#FFFFFF]/80 border border-[#D3DFD9] text-[#4F615A]">AI활용 렌더링</span>
+          </div>
+        </div>
+
+        <!-- 지원자 연락처 요약 -->
+        <div class="space-y-1.5 pt-4 border-t border-[#D3DFD9]">
+          <span class="text-[10px] font-mono uppercase tracking-[0.2em] text-[#6A7D75] block">Contact</span>
+          <div class="space-y-1 text-[11px] font-mono text-[#4F615A]">
+            <a id="sidebar-phone" href="tel:010-2726-4802" class="block hover:text-[#3B4A44] transition-colors">010-2726-4802</a>
+            <a id="sidebar-email" href="mailto:xofkd0309@gmail.com" class="block break-all hover:text-[#3B4A44] transition-colors">xofkd0309@gmail.com</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 하단 다운로드 & 편집 버튼 스택 -->
+      <div class="pt-6 mt-6 border-t border-[#D3DFD9] space-y-2">
+        <button
+          onclick="generatePDF('resume')"
+          class="w-full py-2.5 px-3 bg-white/90 hover:bg-white border border-[#A5B9B0] hover:border-[#3B4A44] text-[#3B4A44] text-xs font-semibold tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <span>📄 이력서·자소서 다운로드</span>
+        </button>
+        <button
+          onclick="generatePDF('portfolio')"
+          class="w-full py-2.5 px-3 bg-[#3A7D6B] hover:bg-[#2D6657] text-[#FFFFFF] text-xs font-semibold tracking-wider transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+        >
+          <span>📥 포트폴리오 북 다운로드</span>
+        </button>
+
+        <!-- 관리자 편집 전용 버튼 (방문자 화면에서 100% 숨김) -->
+        <div class="editor-only pt-2 mt-2 border-t border-dashed border-[#B8C9C1] space-y-1.5">
+          <button
+            onclick="openResumeModal('landing')"
+            class="w-full py-2 px-3 bg-white hover:bg-[#3A7D6B] hover:text-white border border-[#A5B9B0] text-[#3B4A44] text-[11px] font-semibold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <span>🏠 대문 문구 수정</span>
+          </button>
+          <button
+            onclick="openResumeModal('resume')"
+            class="w-full py-2 px-3 bg-amber-300 hover:bg-amber-200 border border-[#3B4A44] text-[#3B4A44] text-[11px] font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <span>✏️ 이력서·자소서 편집</span>
+          </button>
+          <button
+            onclick="exportCurrentWebsiteHTML()"
+            class="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-700 text-[11px] font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+          >
+            <span>💾 수정본 영구 저장</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ⭐️ [우측 메인 룩북 캔버스 (Warm Ivory #FFFFFF)] ⭐️ -->
+    <main class="flex-1 min-w-0 bg-[#FFFFFF]">
+
+      <!-- Hero Section (Airy Lookbook Intro) -->
+      <section class="max-w-[1640px] mx-auto px-4 sm:px-6 xl:px-8 pt-12 sm:pt-18 pb-12 sm:pb-16">
+        <div class="max-w-3xl mx-auto text-center space-y-6">
+          <div id="web-hero-badge" class="inline-flex items-center gap-2 px-3.5 py-1 bg-[#F3F7F5] border border-[#DDE7E2] text-[#4F615A] text-xs tracking-widest uppercase font-mono font-medium">
+            <span class="w-2 h-2 rounded-full bg-[#3A7D6B]"></span>
+            <span>김태랑 · 신입 실내건축 디자이너 포트폴리오</span>
+          </div>
+
+          <h1 class="text-4xl sm:text-5xl xl:text-6xl font-bold tracking-tight text-[#3B4A44] leading-[1.12] break-keep font-display">
+            <span id="web-hero-title1">Design with Concept,</span> <br />
+            <span id="web-hero-title2" class="font-normal text-[#6E827A]">Build with Care.</span>
+          </h1>
+
+          <p id="web-hero-desc" class="text-[#5E716A] text-base sm:text-lg font-light leading-relaxed whitespace-pre-line break-keep">
+            신입 실내건축 디자이너 김태랑입니다.
+            성실하고 긍정적으로 근무하겠습니다.
+            AutoCAD 도면 설계부터 SketchUp·D5 Render·AI활용 렌더링까지,
+            다양한 공간의 콘셉트를 담아낸 작업물입니다.
+          </p>
+
+          <!-- 신입 서류 제출 핵심 액션 버튼 -->
+          <div class="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+            <a
+              href="#portfolio"
+              class="px-5 py-3 bg-[#3A7D6B] text-[#FFFFFF] text-xs font-semibold tracking-widest uppercase hover:bg-[#3A7D6B] transition-all shadow-sm inline-flex items-center gap-2"
+            >
+              <span>작품 아카이브 보기 ↓</span>
+            </a>
+
+            <button
               onclick="openResumeModal('landing')"
-              class="editor-only px-3 py-2 bg-stone-100 hover:bg-stone-900 hover:text-white border border-stone-300 text-stone-900 text-xs font-semibold uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
+              class="editor-only px-4 py-3 bg-[#F3F7F5] hover:bg-[#E3EEE9] text-[#3B4A44] text-xs font-bold tracking-wider uppercase transition-all inline-flex items-center gap-2 border border-[#A5B9B0] cursor-pointer"
               title="대문(홈) 상단 배지, 메인 슬로건 및 소개글을 직접 수정합니다"
             >
               <span>🏠 대문 문구 수정</span>
             </button>
-            <button 
+
+            <button
               onclick="openResumeModal('resume')"
-              class="editor-only px-3 py-2 bg-stone-100 hover:bg-stone-900 hover:text-white border border-stone-300 text-stone-900 text-xs font-semibold uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
+              class="editor-only px-4 py-3 bg-amber-300 hover:bg-amber-200 text-[#3B4A44] text-xs font-bold tracking-wider uppercase transition-all inline-flex items-center gap-2 border border-[#3B4A44] cursor-pointer"
               title="이력서와 자기소개서 세부 내용을 실시간으로 직접 수정합니다"
             >
-              <span>✏️ 이력서·자소서 편집</span>
+              <span>✏️ 이력서·자소서 수정</span>
             </button>
-            <button 
-              onclick="exportCurrentWebsiteHTML()"
-              class="editor-only px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-700 text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
-              title="현재까지 수정한 모든 내용이 영구 반영된 최신 index.html 파일을 다운로드합니다"
-            >
-              <span>💾 수정본 영구 저장</span>
-            </button>
-            <button 
+
+            <button
               onclick="generatePDF('resume')"
-              class="px-3.5 py-2 bg-white border border-stone-300 text-stone-900 text-xs font-semibold uppercase tracking-wider hover:border-stone-950 transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
+              class="lg:hidden px-4 py-3 bg-white border border-[#B8C9C1] text-[#3B4A44] text-xs font-semibold tracking-wider uppercase hover:border-[#3B4A44] transition-all inline-flex items-center gap-2 cursor-pointer"
             >
-              <span>📄 이력서·자소서 다운로드</span>
-            </button>
-            <button 
-              onclick="generatePDF('portfolio')"
-              class="px-4 py-2 bg-stone-950 text-white text-xs font-semibold uppercase tracking-wider hover:bg-stone-800 transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
-            >
-              <span>📥 포트폴리오 다운로드</span>
+              <span>📄 이력서·자소서</span>
             </button>
           </div>
-        </nav>
-      </div>
-    </header>
-
-    <!-- Hero Section -->
-    <section class="max-w-7xl mx-auto px-6 sm:px-8 pt-16 pb-16">
-      <div class="max-w-3xl space-y-6">
-        <div id="web-hero-badge" class="inline-flex items-center gap-2 px-3 py-1 bg-[#EFE9E1]/80 text-stone-800 text-xs tracking-widest uppercase font-mono font-medium">
-          <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-          <span>김태랑 · 신입 실내건축 디자이너 포트폴리오</span>
         </div>
+      </section>
 
-        <h1 class="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-stone-950 leading-[1.12] font-display">
-          <span id="web-hero-title1">Logic in Design,</span> <br />
-          <span id="web-hero-title2" class="font-normal text-stone-700">Precision in Drafting.</span>
-        </h1>
-
-        <p id="web-hero-desc" class="text-stone-600 text-base sm:text-lg font-light leading-relaxed whitespace-pre-line">
-          신입 실내건축 디자이너 김태랑의 입사지원 포트폴리오입니다.
-          성실하고 긍정적으로 근무하겠습니다.
-          AutoCAD, SketchUp, D5 Render와 AI활용 렌더링으로 완성한 공간 설계 프로젝트를 확인하세요.
-        </p>
-
-        <!-- 신입 서류 제출 핵심 액션 버튼 -->
-        <div class="pt-2 flex flex-wrap items-center gap-3">
-          <a
-            href="#portfolio"
-            class="px-5 py-3.5 bg-stone-950 text-white text-xs font-semibold tracking-widest uppercase hover:bg-stone-800 transition-all shadow-md inline-flex items-center gap-2"
-          >
-            <span>프로젝트 보기 ↓</span>
-          </a>
-
-          <button
-            onclick="openResumeModal('landing')"
-            class="editor-only px-5 py-3.5 bg-stone-100 hover:bg-stone-200 text-stone-900 text-xs font-bold tracking-wider uppercase transition-all inline-flex items-center gap-2 shadow-sm border border-stone-400 cursor-pointer"
-            title="대문(홈) 상단 배지, 메인 슬로건 및 소개글을 직접 수정합니다"
-          >
-            <span>🏠 대문 문구 직접 수정</span>
-          </button>
-          
-          <button
-            onclick="openResumeModal('resume')"
-            class="editor-only px-5 py-3.5 bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-bold tracking-wider uppercase transition-all inline-flex items-center gap-2 shadow-sm border border-stone-900 cursor-pointer"
-            title="이력서와 자기소개서 세부 내용을 실시간으로 직접 수정합니다"
-          >
-            <span>✏️ 이력서·자소서 직접 수정</span>
-          </button>
-
-          <button
-            onclick="generatePDF('resume')"
-            class="px-5 py-3.5 bg-white border border-stone-400 text-stone-900 text-xs font-bold tracking-wider uppercase hover:border-stone-950 transition-all inline-flex items-center gap-2 shadow-sm cursor-pointer"
-          >
-            <span>📄 이력서 & 자기소개서 다운로드</span>
-          </button>
-
-          <button
-            onclick="generatePDF('portfolio')"
-            class="px-5 py-3.5 bg-white border border-stone-400 text-stone-900 text-xs font-bold tracking-wider uppercase hover:border-stone-950 transition-all inline-flex items-center gap-2 shadow-sm cursor-pointer"
-          >
-            <span>📥 포트폴리오 북 다운로드</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 프로젝트 대형 쇼케이스 -->
-    <section id="portfolio" class="py-20 bg-[#F4EFEA]/65 border-t border-stone-200/80">
-      <div class="max-w-7xl mx-auto px-6 sm:px-8 space-y-16">
-        <div class="border-b border-stone-300 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <span id="web-portfolio-badge" class="text-xs font-mono uppercase tracking-[0.25em] text-stone-500">Core Works</span>
-            <h2 id="portfolio-section-title" class="text-3xl sm:text-4xl font-bold tracking-tight text-stone-950 font-display mt-1">
-              Selected Masterpieces
-            </h2>
-          </div>
-          <div class="flex items-center gap-2.5 flex-wrap">
-            <button 
-              type="button"
-              onclick="addNewProject()"
-              class="editor-only px-3.5 py-2 bg-stone-900 hover:bg-stone-800 text-amber-300 hover:text-white border-2 border-stone-900 text-xs font-mono font-bold transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
-              title="새로운 프로젝트를 포트폴리오에 추가합니다"
-            >
-              <span>➕</span>
-              <span>새 프로젝트 추가</span>
-            </button>
-            <button 
-              type="button"
-              onclick="openProjectOrderModal()"
-              class="editor-only px-3.5 py-2 bg-white hover:bg-stone-900 hover:text-white border-2 border-stone-900 text-stone-950 text-xs font-mono font-bold transition-all flex items-center gap-2 shadow-sm cursor-pointer group"
-              title="프로젝트 노출 순서를 자유롭게 변경하고 관리합니다"
-            >
-              <span class="text-base group-hover:rotate-180 transition-transform duration-300">⇅</span>
-              <span>순서 변경 / 관리</span>
-              <span class="bg-amber-400 text-stone-950 text-[10px] px-1.5 py-0.5 font-mono font-black shadow-sm">자율 설정</span>
-            </button>
-            <p id="portfolio-categories-summary" class="text-xs text-stone-500 font-mono hidden md:block">
-              <strong class="text-stone-700">포트폴리오 프로젝트 구분</strong>: 주거공간(1), 카페(1), 옷매장(1), 팝업스토어(1), 팝업전시회(1)
-            </p>
-          </div>
-        </div>
-
-        <div class="space-y-16" id="projects-list">
-          <!-- JS 렌더링 -->
-        </div>
-      </div>
-    </section>
-
-    <!-- 신입 디자이너 프로필 & 서류 다운로드 섹션 -->
-    <section id="designer-profile" class="py-20 bg-[#FAF8F5] border-t border-b border-stone-200/80">
-      <div class="max-w-7xl mx-auto px-6 sm:px-8">
-        <div class="bg-[#F6F1EB]/75 p-8 sm:p-12 border border-stone-200/90 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div class="lg:col-span-7 space-y-5">
-            <div class="inline-flex items-center gap-2 text-xs font-mono uppercase text-stone-500">
-              <span class="w-2 h-2 bg-stone-900"></span>
-              Candidate Profile · 신입 지원자 소개
+      <!-- 프로젝트 룩북 쇼케이스 -->
+      <section id="portfolio" class="py-10 sm:py-14 bg-[#F7FAF8]/60 border-t border-[#E8F0EC]">
+        <div class="max-w-[1640px] mx-auto px-4 sm:px-6 xl:px-8 space-y-10">
+          <div class="border-b border-[#D6E1DC] pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span id="web-portfolio-badge" class="text-xs font-mono uppercase tracking-[0.25em] text-[#3A7D6B] font-semibold">Works 01–04</span>
+              <h2 id="portfolio-section-title" class="text-3xl sm:text-4xl font-bold tracking-tight text-[#3B4A44] font-display mt-1">
+                Selected Projects
+              </h2>
             </div>
-            <h2 id="web-profile-name" class="text-3xl sm:text-4xl font-bold tracking-tight text-stone-950 font-display break-keep">
-              김태랑 <span id="web-profile-title" class="text-base font-normal text-stone-500 font-sans">| 신입 실내건축 디자이너</span>
-            </h2>
-            <p id="web-profile-intro" class="text-stone-700 text-sm sm:text-base font-light leading-relaxed break-keep">
-              “성실하고 긍정적으로 근무하겠습니다.”
-            </p>
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <button 
+                type="button"
+                onclick="addNewProject()"
+                class="editor-only px-3.5 py-2 bg-[#3A7D6B] hover:bg-[#2D6657] text-amber-300 hover:text-white border-2 border-[#3B4A44] text-xs font-mono font-bold transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
+                title="새로운 프로젝트를 포트폴리오에 추가합니다"
+              >
+                <span>➕</span>
+                <span>새 프로젝트 추가</span>
+              </button>
+              <button 
+                type="button"
+                onclick="openProjectOrderModal()"
+                class="editor-only px-3.5 py-2 bg-white hover:bg-[#3A7D6B] hover:text-white border-2 border-[#3B4A44] text-[#3B4A44] text-xs font-mono font-bold transition-all flex items-center gap-2 shadow-sm cursor-pointer group"
+                title="프로젝트 노출 순서를 자유롭게 변경하고 관리합니다"
+              >
+                <span class="text-base group-hover:rotate-180 transition-transform duration-300">⇅</span>
+                <span>순서 변경 / 관리</span>
+                <span class="bg-amber-400 text-stone-950 text-[10px] px-1.5 py-0.5 font-mono font-black shadow-sm">자율 설정</span>
+              </button>
+              <p id="portfolio-categories-summary" class="text-xs text-[#6E827A] font-mono hidden md:block">
+                <strong class="text-[#3B4A44]">포트폴리오 프로젝트 구분</strong>: 카페(1), 옷매장(1), 팝업스토어(1), 팝업전시회(1)
+              </p>
+            </div>
+          </div>
 
-            <div class="space-y-3 pt-2">
-              <span class="text-xs font-mono font-semibold text-stone-800 uppercase block">Software Proficiency:</span>
-              <div id="web-profile-software" class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-                <div class="bg-white p-2.5 border border-stone-200">
-                  <div class="flex justify-between font-mono mb-1"><span>AutoCAD</span><span class="font-bold">85%</span></div>
-                  <div class="w-full bg-stone-100 h-1.5"><div class="bg-stone-900 h-1.5" style="width: 85%"></div></div>
-                </div>
-                <div class="bg-white p-2.5 border border-stone-200">
-                  <div class="flex justify-between font-mono mb-1"><span>SketchUp</span><span class="font-bold">85%</span></div>
-                  <div class="w-full bg-stone-100 h-1.5"><div class="bg-stone-900 h-1.5" style="width: 85%"></div></div>
-                </div>
-                <div class="bg-white p-2.5 border border-stone-200">
-                  <div class="flex justify-between font-mono mb-1"><span>D5 Render</span><span class="font-bold">85%</span></div>
-                  <div class="w-full bg-stone-100 h-1.5"><div class="bg-stone-900 h-1.5" style="width: 85%"></div></div>
-                </div>
-                <div class="bg-white p-2.5 border border-stone-200">
-                  <div class="flex justify-between font-mono mb-1"><span>AI활용 렌더링</span><span class="font-bold">85%</span></div>
-                  <div class="w-full bg-stone-100 h-1.5"><div class="bg-stone-900 h-1.5" style="width: 85%"></div></div>
+          <div class="space-y-12" id="projects-list">
+            <!-- JS 렌더링 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 신입 디자이너 프로필 & 서류 다운로드 섹션 -->
+      <section id="designer-profile" class="py-16 sm:py-20 bg-[#FFFFFF] border-t border-[#E8F0EC]">
+        <div class="max-w-[1640px] mx-auto px-4 sm:px-6 xl:px-8">
+          <div class="bg-[#F1F6F3] p-6 sm:p-10 border border-[#DDE7E2] grid grid-cols-1 xl:grid-cols-12 gap-8 items-center">
+            <div class="xl:col-span-7 space-y-5">
+              <div class="inline-flex items-center gap-2 text-xs font-mono uppercase text-[#6A7D75]">
+                <span class="w-2 h-2 bg-[#3A7D6B]"></span>
+                Candidate Profile · 신입 지원자 소개
+              </div>
+              <h2 id="web-profile-name" class="text-3xl sm:text-4xl font-bold tracking-tight text-[#3B4A44] font-display break-keep">
+                김태랑 <span id="web-profile-title" class="text-base font-normal text-[#6E827A] font-sans">| 신입 실내건축 디자이너</span>
+              </h2>
+              <p id="web-profile-intro" class="text-[#4F615A] text-sm sm:text-base font-light leading-relaxed break-keep">
+                “성실하고 긍정적으로 근무하겠습니다.”
+              </p>
+
+              <div class="space-y-3 pt-2">
+                <span class="text-xs font-mono font-semibold text-[#3B4A44] uppercase block">Software Proficiency:</span>
+                <div id="web-profile-software" class="grid grid-cols-2 gap-3 text-xs">
+                  <div class="bg-white p-2.5 border border-[#DDE7E2]">
+                    <div class="flex justify-between font-mono mb-1"><span>AutoCAD</span><span class="font-bold">85%</span></div>
+                    <div class="w-full bg-[#E3EEE9] h-1.5"><div class="bg-[#3A7D6B] h-1.5" style="width: 85%"></div></div>
+                  </div>
+                  <div class="bg-white p-2.5 border border-[#DDE7E2]">
+                    <div class="flex justify-between font-mono mb-1"><span>SketchUp</span><span class="font-bold">85%</span></div>
+                    <div class="w-full bg-[#E3EEE9] h-1.5"><div class="bg-[#3A7D6B] h-1.5" style="width: 85%"></div></div>
+                  </div>
+                  <div class="bg-white p-2.5 border border-[#DDE7E2]">
+                    <div class="flex justify-between font-mono mb-1"><span>D5 Render</span><span class="font-bold">85%</span></div>
+                    <div class="w-full bg-[#E3EEE9] h-1.5"><div class="bg-[#3A7D6B] h-1.5" style="width: 85%"></div></div>
+                  </div>
+                  <div class="bg-white p-2.5 border border-[#DDE7E2]">
+                    <div class="flex justify-between font-mono mb-1"><span>AI활용 렌더링</span><span class="font-bold">85%</span></div>
+                    <div class="w-full bg-[#E3EEE9] h-1.5"><div class="bg-[#3A7D6B] h-1.5" style="width: 85%"></div></div>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div class="lg:col-span-5 bg-white p-6 border border-stone-200 shadow-sm space-y-5 text-xs">
-            <div class="space-y-2 border-b border-stone-100 pb-4">
-              <span class="font-mono text-stone-500 uppercase font-semibold block">Education &amp; Credentials</span>
-              <div id="web-profile-education" class="space-y-1 text-stone-700">
-                <p>• 경동대학교 행정학과 (졸업)</p>
-                <p>• KD아카데미컴퓨터학원(의정부캠퍼스) AI기반 실내건축 공간설계 (수료)</p>
+            <div class="xl:col-span-5 bg-white p-6 border border-[#DDE7E2] shadow-sm space-y-5 text-xs">
+              <div class="space-y-2 border-b border-[#F3F7F5] pb-4">
+                <span class="font-mono text-[#6A7D75] uppercase font-semibold block">Education &amp; Credentials</span>
+                <div id="web-profile-education" class="space-y-1 text-[#4F615A]">
+                  <p>• 경동대학교 행정학과 (졸업)</p>
+                  <p>• KD아카데미컴퓨터학원(의정부캠퍼스) AI기반 실내건축 공간설계 (수료)</p>
+                </div>
               </div>
-            </div>
 
-            <div class="space-y-3">
-              <span class="editor-only font-mono text-stone-500 uppercase font-semibold block">지원 서류 직접 편집 &amp; 원클릭 A4 인쇄</span>
+              <div class="space-y-3">
+                <span class="editor-only font-mono text-[#6A7D75] uppercase font-semibold block">지원 서류 직접 편집 &amp; 원클릭 A4 인쇄</span>
 
-              <button 
-                type="button" 
-                onclick="openResumeModal('resume')"
-                class="editor-only w-full py-3.5 bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-center block uppercase tracking-wider transition-colors shadow-md flex items-center justify-center gap-2 border border-stone-900 cursor-pointer"
-                title="이력서 인적사항, 학력, 자격증, 소프트웨어 역량 및 자기소개서 4개 항목을 직접 수정합니다"
-              >
-                <span>✏️ 이력서 &amp; 자기소개서 내용 직접 수정하기</span>
-              </button>
-              
-              <button 
-                type="button" 
-                onclick="generatePDF('resume')"
-                class="w-full py-3.5 bg-stone-950 text-white font-semibold text-center block uppercase tracking-wider hover:bg-stone-800 transition-colors shadow-md flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <span>📄 신입 이력서 &amp; 자기소개서 다운로드</span>
-              </button>
+                <button 
+                  type="button" 
+                  onclick="openResumeModal('resume')"
+                  class="editor-only w-full py-3.5 bg-amber-400 hover:bg-amber-300 text-stone-950 font-bold text-center block uppercase tracking-wider transition-colors shadow-md flex items-center justify-center gap-2 border border-stone-900 cursor-pointer"
+                  title="이력서 인적사항, 학력, 자격증, 소프트웨어 역량 및 자기소개서 4개 항목을 직접 수정합니다"
+                >
+                  <span>✏️ 이력서 &amp; 자기소개서 내용 직접 수정하기</span>
+                </button>
+                
+                <button 
+                  type="button" 
+                  onclick="generatePDF('resume')"
+                  class="w-full py-3.5 bg-[#3A7D6B] text-[#FFFFFF] font-semibold text-center block uppercase tracking-wider hover:bg-[#3A7D6B] transition-colors shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>📄 신입 이력서 &amp; 자기소개서 다운로드</span>
+                </button>
 
-              <button 
-                type="button" 
-                onclick="generatePDF('portfolio')"
-                class="w-full py-3 bg-white border border-stone-400 text-stone-900 font-semibold text-center block uppercase tracking-wider hover:border-stone-950 transition-colors flex items-center justify-center gap-2 shadow-sm cursor-pointer"
-              >
-                <span>📥 포트폴리오 북 다운로드</span>
-              </button>
-              
-              <span class="text-[11px] text-stone-400 block text-center">
-                💡 수정하신 모든 내용이 실시간으로 A4 인쇄물과 웹 화면에 100% 반영됩니다.
-              </span>
+                <button 
+                  type="button" 
+                  onclick="generatePDF('portfolio')"
+                  class="w-full py-3 bg-white border border-[#A5B9B0] text-[#3B4A44] font-semibold text-center block uppercase tracking-wider hover:border-[#3B4A44] transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>📥 포트폴리오 북 다운로드</span>
+                </button>
+                
+                <span class="text-[11px] text-[#7C8F87] block text-center">
+                  💡 A4 인쇄물과 웹 포트폴리오가 실시간으로 동기화됩니다.
+                </span>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </main>
   </div>
 
   <!-- ======================================================== -->
@@ -389,8 +435,8 @@
   <div id="print-area" class="hidden"></div>
 
   <!-- Modal Container -->
-  <div id="modal-container" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden items-center justify-center p-0 md:p-6">
-    <div class="bg-stone-950 md:bg-white w-full h-full md:h-auto md:max-h-[92vh] max-w-5xl md:border md:border-stone-300 shadow-2xl flex flex-col overflow-y-auto md:overflow-y-auto" onclick="event.stopPropagation()">
+  <div id="modal-container" class="fixed inset-0 z-50 bg-black/90 backdrop-blur-md hidden items-center justify-center p-0 md:p-4">
+    <div class="bg-stone-950 md:bg-white w-full h-full md:h-auto md:max-h-[95vh] max-w-7xl md:border md:border-stone-300 shadow-2xl flex flex-col overflow-y-auto md:overflow-y-auto" onclick="event.stopPropagation()">
       <div class="sticky top-0 z-20 bg-stone-900 md:bg-white px-4 py-3 md:px-6 md:py-4 border-b border-stone-800 md:border-stone-200 flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2.5 md:gap-3">
           <span id="modal-badge" class="px-2.5 py-0.5 text-[11px] md:text-xs font-mono bg-white md:bg-stone-900 text-stone-950 md:text-white uppercase font-semibold">Category</span>
@@ -402,10 +448,10 @@
         </button>
       </div>
 
-      <div class="p-3 sm:p-8 space-y-4 sm:space-y-6 flex-1 flex flex-col justify-start">
+      <div class="p-3 sm:p-5 space-y-4 sm:space-y-5 flex-1 flex flex-col justify-start">
         <div class="space-y-3">
           <!-- 메인 이미지 / 도면 뷰어 -->
-          <div id="modal-image-wrapper" class="relative w-full aspect-[4/3] sm:aspect-[16/10] md:aspect-[16/10] max-h-[62vh] md:max-h-none bg-stone-950 overflow-hidden shadow-inner flex items-center justify-center group shrink-0">
+          <div id="modal-image-wrapper" class="relative w-full aspect-[4/3] sm:aspect-[3/2] md:aspect-[16/10] max-h-[72vh] md:max-h-[76vh] bg-stone-950 overflow-hidden shadow-inner flex items-center justify-center group shrink-0">
             <img id="modal-image" src="" alt="" class="w-full h-full object-contain md:object-cover transition-all duration-300" />
             
             <!-- 좌우 이전/다음 슬라이드 버튼 (모바일/PC 공통 지원) -->
@@ -424,27 +470,27 @@
 
           <!-- ⭐️ [간결한 2D / 3D 전환 툴바 & 연속 순서 인디케이터] ⭐️ -->
           <div class="flex items-center justify-between gap-2 border-b border-stone-800 md:border-stone-200 pb-2.5 pt-1 flex-wrap">
-            <!-- 2D / 3D 간단 전환 버튼 세트 -->
+            <!-- 2D / 3D 간단 전환 버튼 세트 (2D 도면 우선) -->
             <div class="flex items-center gap-1.5 p-1 bg-stone-900 md:bg-stone-100 border border-stone-800 md:border-stone-300">
-              <button 
-                id="modal-btn-type-3d" 
-                type="button"
-                onclick="jumpToMediaType('3d')" 
-                class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-bold transition-all shadow-xs bg-stone-800 md:bg-stone-900 text-white cursor-pointer"
-                title="3D 렌더 투시도 구역으로 이동"
-              >
-                <span>🖼️ 3D</span>
-                <span id="modal-badge-count-3d" class="text-[10px] px-1.5 py-0.5 bg-stone-700 md:bg-stone-800 text-stone-200 font-semibold font-mono">2컷</span>
-              </button>
               <button 
                 id="modal-btn-type-2d" 
                 type="button"
                 onclick="jumpToMediaType('2d')" 
-                class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-bold transition-all text-stone-400 md:text-stone-700 hover:bg-stone-800 md:hover:bg-stone-200 cursor-pointer"
+                class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-bold transition-all shadow-xs bg-stone-800 md:bg-stone-900 text-white cursor-pointer"
                 title="2D CAD 실시도면 구역으로 이동"
               >
                 <span>📐 2D</span>
-                <span id="modal-badge-count-2d" class="text-[10px] px-1.5 py-0.5 bg-stone-800 md:bg-stone-200 text-stone-300 md:text-stone-700 font-semibold font-mono">3종</span>
+                <span id="modal-badge-count-2d" class="text-[10px] px-1.5 py-0.5 bg-stone-700 md:bg-stone-800 text-stone-200 font-semibold font-mono">3종</span>
+              </button>
+              <button 
+                id="modal-btn-type-3d" 
+                type="button"
+                onclick="jumpToMediaType('3d')" 
+                class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-bold transition-all text-stone-400 md:text-stone-700 hover:bg-stone-800 md:hover:bg-stone-200 cursor-pointer"
+                title="3D 렌더 투시도 구역으로 이동"
+              >
+                <span>🖼️ 3D</span>
+                <span id="modal-badge-count-3d" class="text-[10px] px-1.5 py-0.5 bg-stone-800 md:bg-stone-200 text-stone-300 md:text-stone-700 font-semibold font-mono">2컷</span>
               </button>
             </div>
 
@@ -1691,7 +1737,7 @@
     const DEFAULT_RESUME_DATA = {
   "name": "김태랑",
   "title": "신입 실내건축 디자이너",
-  "birth": "",
+  "birth": "2003.03.09",
   "phone": "010-2726-4802",
   "email": "xofkd0309@gmail.com",
   "address": "경기도 의정부시 민락동 용현로 143",
@@ -1753,7 +1799,7 @@
     {
       "title": "03. 직무 역량 및 프로젝트 경험 — 공간 콘셉트 기획력과 꾸준한 도면 연습으로 쌓은 실무 기초",
       "targetChars": 1000,
-      "content": "[공간 콘셉트 기획부터 AutoCAD 도면·3D 시각화까지 실무 기초 완성]\nKD아카데미컴퓨터학원(의정부캠퍼스)에서 AI기반 실내건축 공간설계 과정을 수료하며 AutoCAD, SketchUp, D5 Render와 AI 활용 렌더링을 체계적으로 익혔습니다. 여러 유형의 공간을 설계해 보며 가장 재미있고 자신 있었던 영역은 공간의 성격과 분위기를 결정짓는 '공간 콘셉트 잡기'였습니다. 사용자의 목적과 머무는 감정에 맞춰 공간의 전체적인 방향을 설정할 때 가장 큰 몰입감을 느꼈습니다.\n\n대표적으로 20평 규모의 '레코드 리스닝 카페' 프로젝트에서는 음악을 감상하며 사람들이 자연스럽게 어울릴 수 있는 공간을 구상했습니다. 방문객들이 서로 편하게 소통할 수 있도록 좌석과 중앙 공간을 넓고 여유롭게 배치하고, AutoCAD를 활용해 평면도와 천장도를 직접 작성했습니다. 또한 약 20평 규모의 '프렌치 빈티지 숙녀복 매장'에서는 프렌치 빈티지 특유의 우아한 콘셉트를 바탕으로 의류 진열, 카운터, 피팅룸의 구성을 계획하고 1:50 평면도와 천장도를 도면화했습니다. 이 외에도 주거공간, 팝업스토어, 팝업전시회 등 다양한 스케일과 목적의 공간 콘셉트를 폭넓게 구상하며 설계 시야를 넓혔습니다.\n\n초반에는 AutoCAD 도면에서 정확한 치수를 기입하고 기준을 맞추는 작업이 가장 어렵게 느껴졌습니다. 하지만 부족한 부분을 피하지 않고 매일 반복해서 도면을 그리고 치수 체계를 점검하는 꾸준한 연습을 이어간 결과, 이전보다 훨씬 정확하고 안정적으로 도면을 완성할 수 있게 되었습니다.\n\n이처럼 공간의 콘셉트를 창의적으로 기획하는 강점과, 어려운 도면 작업도 끝까지 연습해 극복해 낸 성실함을 바탕으로 입사 후 팀의 설계와 시각화 업무에 빠르게 기여하겠습니다."
+      "content": "[공간 콘셉트 기획부터 AutoCAD 도면·3D 시각화까지 실무 기초 완성]\nKD아카데미컴퓨터학원(의정부캠퍼스)에서 AI기반 실내건축 공간설계 과정을 수료하며 AutoCAD, SketchUp, D5 Render와 AI 활용 렌더링을 체계적으로 익혔습니다. 여러 유형의 공간을 설계해 보며 가장 재미있고 자신 있었던 영역은 공간의 성격과 분위기를 결정짓는 '공간 콘셉트 잡기'였습니다. 사용자의 목적과 머무는 감정에 맞춰 공간의 전체적인 방향을 설정할 때 가장 큰 몰입감을 느꼈습니다.\n\n대표적으로 20평 규모의 '레코드 리스닝 카페' 프로젝트에서는 음악을 감상하며 사람들이 자연스럽게 어울릴 수 있는 공간을 구상했습니다. 방문객들이 서로 편하게 소통할 수 있도록 좌석과 중앙 공간을 넓고 여유롭게 배치하고, AutoCAD를 활용해 평면도와 천장도를 직접 작성했습니다. 또한 약 20평 규모의 '프렌치 빈티지 숙녀복 매장'에서는 프렌치 빈티지 특유의 우아한 콘셉트를 바탕으로 의류 진열, 카운터, 피팅룸의 구성을 계획하고 1:50 평면도와 천장도를 도면화했습니다. 이 외에도 팝업스토어, 팝업전시회 등 다양한 스케일과 목적의 공간 콘셉트를 폭넓게 구상하며 설계 시야를 넓혔습니다.\n\n초반에는 AutoCAD 도면에서 정확한 치수를 기입하고 기준을 맞추는 작업이 가장 어렵게 느껴졌습니다. 하지만 부족한 부분을 피하지 않고 매일 반복해서 도면을 그리고 치수 체계를 점검하는 꾸준한 연습을 이어간 결과, 이전보다 훨씬 정확하고 안정적으로 도면을 완성할 수 있게 되었습니다.\n\n이처럼 공간의 콘셉트를 창의적으로 기획하는 강점과, 어려운 도면 작업도 끝까지 연습해 극복해 낸 성실함을 바탕으로 입사 후 팀의 설계와 시각화 업무에 빠르게 기여하겠습니다."
     },
     {
       "title": "04. 입사 후 포부 — 회사의 콘셉트와 나만의 개성을 조화롭게 담아내는 디자이너",
@@ -1770,17 +1816,17 @@
       teacherName: "",
       contactPhone: "010-2726-4802",
       certSummary: "",
-      portfolioSubtitle: "Logic in Design, Precision in Drafting.",
+      portfolioSubtitle: "Design with Concept, Build with Care.",
       portfolioIntro: "AutoCAD, SketchUp, D5 Render와 AI활용 렌더링으로 완성한 신입 실내건축 디자이너 김태랑의 포트폴리오"
     };
 
     const DEFAULT_LANDING_DATA = {
   "heroBadge": "김태랑 · 신입 실내건축 디자이너 포트폴리오",
-  "heroTitleLine1": "Logic in Design,",
-  "heroTitleLine2": "Precision in Drafting.",
-  "heroDesc": "신입 실내건축 디자이너 김태랑의 입사지원 포트폴리오입니다.\n성실하고 긍정적으로 근무하겠습니다.\nAutoCAD, SketchUp, D5 Render와 AI활용 렌더링으로 완성한 공간 설계 프로젝트를 확인하세요.",
-  "projectSectionTitle": "Selected Masterpieces",
-  "projectSectionBadge": "Core Works"
+  "heroTitleLine1": "Design with Concept,",
+  "heroTitleLine2": "Build with Care.",
+  "heroDesc": "신입 실내건축 디자이너 김태랑입니다.\n성실하고 긍정적으로 근무하겠습니다.\nAutoCAD 도면 설계부터 SketchUp·D5 Render·AI활용 렌더링까지,\n다양한 공간의 콘셉트를 담아낸 작업물입니다.",
+  "projectSectionTitle": "Selected Projects",
+  "projectSectionBadge": "Works 01–04"
 };
 
     let RESUME_DATA = JSON.parse(JSON.stringify(DEFAULT_RESUME_DATA));
@@ -1790,170 +1836,8 @@
 
     let PROJECTS = [
   {
-    "id": "proj-01-residential",
-    "number": "PROJECT 01",
-    "categoryTag": "주거공간",
-    "categoryName": "주거공간",
-    "title": "주거공간 프로젝트 (내용 입력 예정)",
-    "designer": "김태랑",
-    "year": "작업기간: 입력 예정",
-    "area": "면적 입력 예정",
-    "location": "주거 공간 설계",
-    "tools": [
-      "AutoCAD",
-      "SketchUp",
-      "D5 Render",
-      "AI활용 렌더링"
-    ],
-    "concept": "1번 주거공간 프로젝트 설명이 들어갈 자리입니다.",
-    "features": [
-      "주요 설계 포인트 1 (입력 예정)",
-      "주요 설계 포인트 2 (입력 예정)",
-      "주요 설계 포인트 3 (입력 예정)"
-    ],
-    "materials": [
-      "마감재 1",
-      "마감재 2"
-    ],
-    "renders": [
-      {
-        "id": "r1",
-        "title": "3D 메인 투시도 (임시 샘플 이미지)",
-        "desc": "주거공간 프로젝트 메인 투시도가 들어갈 자리입니다.",
-        "image": "assets/renders/residence_render_01.jpg",
-        "isCustom": false
-      }
-    ],
-    "drawings": [
-      {
-        "id": "floor",
-        "key": "floor",
-        "title": "01. 평면도 (Floor Plan)",
-        "scale": "S = 1:50",
-        "desc": "주거공간 평면도가 들어갈 자리입니다.",
-        "image": "assets/cad/p2_floor.svg?v=6",
-        "enabled": true,
-        "isCustom": false,
-        "isDefault": true
-      },
-      {
-        "id": "ceiling",
-        "key": "ceiling",
-        "title": "02. 천장도 (Reflected Ceiling Plan)",
-        "scale": "S = 1:50",
-        "desc": "주거공간 천장도가 들어갈 자리입니다.",
-        "image": "assets/cad/p2_ceiling.svg?v=6",
-        "enabled": true,
-        "isCustom": false,
-        "isDefault": true
-      },
-      {
-        "id": "elevation",
-        "key": "elevation",
-        "title": "03. 입면도 (Elevation Plan)",
-        "scale": "S = 1:30",
-        "desc": "주거공간 입면도가 들어갈 자리입니다.",
-        "image": "assets/cad/p2_elevation.svg?v=6",
-        "enabled": true,
-        "isCustom": false,
-        "isDefault": true
-      },
-      {
-        "id": "detail",
-        "key": "detail",
-        "title": "04. 부분상세도 (Section Detail)",
-        "scale": "S = 1:10",
-        "desc": "주거공간 부분상세도가 들어갈 자리입니다.",
-        "image": "assets/cad/p2_detail.svg?v=6",
-        "enabled": false,
-        "isCustom": false,
-        "isDefault": true
-      }
-    ],
-    "isCustom": false
-  },
-  {
-    "id": "proj-02-cafe",
-    "number": "PROJECT 02",
-    "categoryTag": "상업 · 카페",
-    "categoryName": "카페",
-    "title": "카페 — 레코드 리스닝 공간",
-    "designer": "김태랑",
-    "year": "작업기간: 입력 예정",
-    "area": "66.1㎡ (20py)",
-    "location": "상업 · 레코드 리스닝 카페",
-    "tools": [
-      "AutoCAD"
-    ],
-    "concept": "레코드를 감상할 수 있는 카페 공간으로, 방문객들이 자연스럽게 어우러지고 서로 소통할 수 있도록 내부 공간을 넓고 개방감 있게 배치했습니다.",
-    "features": [
-      "레코드 음악을 감상할 수 있는 청음 중심의 카페 공간 기획",
-      "방문객들이 서로 소통할 수 있도록 넓고 여유롭게 배치한 개방형 레이아웃",
-      "AutoCAD를 활용한 정밀 천장도 및 공간 도면 설계"
-    ],
-    "materials": [
-      "AutoCAD 도면 기반 설계"
-    ],
-    "renders": [
-      {
-        "id": "r1",
-        "title": "카페 평면 계획 메인 뷰 (3D 렌더 추가 예정)",
-        "desc": "20평 레코드 리스닝 카페의 전체 레이아웃입니다. 중앙 대형 테이블과 벽면 소파 존을 여유롭게 배치해 방문객 간 소통과 음악 감상이 어우러지도록 계획했습니다.",
-        "image": "assets/02_cafe/cafe_floor_plan.png",
-        "isCustom": true
-      }
-    ],
-    "drawings": [
-      {
-        "id": "floor",
-        "key": "floor",
-        "title": "01. 평면도 (Floor Plan)",
-        "scale": "S = 1:50",
-        "desc": "상단 바 카운터, 중앙 6인 소통 테이블, 좌측·하단 소파 존으로 구성된 20평 레코드 리스닝 카페 평면도입니다.",
-        "image": "assets/02_cafe/cafe_floor_plan.png",
-        "enabled": true,
-        "isCustom": true,
-        "isDefault": true
-      },
-      {
-        "id": "ceiling",
-        "key": "ceiling",
-        "title": "02. 천장도 (Reflected Ceiling Plan)",
-        "scale": "S = 1:50",
-        "desc": "중앙 공조 설비와 사각 펜던트·벽면 스포트라이트 조명을 배치한 20평 레코드 리스닝 카페 천장도입니다.",
-        "image": "assets/02_cafe/cafe_ceiling_plan.png",
-        "enabled": true,
-        "isCustom": true,
-        "isDefault": true
-      },
-      {
-        "id": "elevation",
-        "key": "elevation",
-        "title": "03. 입면도 (Elevation Plan)",
-        "scale": "S = 1:30",
-        "desc": "카페 입면도가 들어갈 자리입니다.",
-        "image": "assets/cad/p1_elevation.svg?v=6",
-        "enabled": false,
-        "isCustom": false,
-        "isDefault": true
-      },
-      {
-        "id": "detail",
-        "key": "detail",
-        "title": "04. 부분상세도 (Section Detail)",
-        "scale": "S = 1:10",
-        "desc": "카페 부분상세도가 들어갈 자리입니다.",
-        "image": "assets/cad/p1_detail.svg?v=6",
-        "enabled": false,
-        "isCustom": false,
-        "isDefault": true
-      }
-    ],
-    "isCustom": true
-  },
-  {
     "id": "proj-03-clothing-store",
-    "number": "PROJECT 03",
+    "number": "PROJECT 01",
     "categoryTag": "상업 · 옷매장",
     "categoryName": "옷매장",
     "title": "프렌치 빈티지 숙녀복 매장",
@@ -1962,24 +1846,91 @@
     "area": "약 66㎡ (20py)",
     "location": "패션 리테일 · 프렌치 빈티지 쇼룸",
     "tools": [
-      "AutoCAD"
+      "AutoCAD",
+      "SketchUp",
+      "D5 Render",
+      "AI활용 렌더링"
     ],
-    "concept": "프렌치 빈티지 무드를 바탕으로 계획한 약 20평 규모의 여성 의류(숙녀복) 매장입니다. 디스플레이 존, 피팅룸, 카운터 동선을 효율적으로 구성하고 AutoCAD를 활용해 평면도와 천장도를 정밀 도면화했습니다.",
+    "concept": "프렌치 빈티지 무드를 바탕으로 계획한 약 20평 규모의 여성 의류(숙녀복) 매장입니다. 디스플레이 존, 피팅룸, 카운터 동선을 효율적으로 구성하고 AutoCAD 1:50 평면도·천장도와 3D·AI 활용 렌더링으로 구현했습니다.",
     "features": [
       "프렌치 빈티지 콘셉트에 맞춘 여성 의류 쇼룸 공간 기획",
       "진열 존·카운터·피팅룸을 유기적으로 배치한 20평 리테일 평면 계획",
-      "AutoCAD 기반 1:50 평면도 및 조명·공조 천장도(RCP) 작성"
+      "AutoCAD 1:50 평면도·천장도(RCP) 설계 및 SketchUp·D5 Render·AI활용 렌더링 시각화"
     ],
     "materials": [
       "French Vintage Mood",
-      "AutoCAD 도면 기반 설계"
+      "AutoCAD 도면 기반 설계",
+      "3D & AI Spatial Rendering"
     ],
     "renders": [
       {
         "id": "r1",
-        "title": "숙녀복 매장 평면 계획 메인 뷰 (3D 렌더 추가 예정)",
-        "desc": "프렌치 빈티지 콘셉트의 약 20평 숙녀복 매장 전체 평면 구성입니다.",
-        "image": "assets/03_clothing_store/clothing_floor_plan.png",
+        "title": "01. [스케치업] 숙녀복 매장 — 전체 공간 모델링",
+        "desc": "AutoCAD 도면을 바탕으로 SketchUp에서 구축한 약 20평 프렌치 빈티지 숙녀복 매장 전체 3D 모델링 뷰입니다.",
+        "image": "assets/03_clothing_store/숙녀복 매장_3D_전체_김태랑.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r2",
+        "title": "02. [스케치업] 매장 정면 디스플레이 모델링",
+        "desc": "양측 의류 진열장과 중앙 앤티크 디스플레이 테이블의 비례와 동선을 검토한 SketchUp 3D 모델링 컷입니다.",
+        "image": "assets/03_clothing_store/숙녀복 매장_3D_정면_김태랑.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r3",
+        "title": "03. [스케치업] 입구 측 공간 모델링",
+        "desc": "출입구 전면 유리 파사드와 파티션, 의류 행거 배치를 구성한 SketchUp 3D 모델링 컷입니다.",
+        "image": "assets/03_clothing_store/숙녀복 매장_3D_입구_김태랑.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r4",
+        "title": "04. [스케치업] 카운터 & 피팅룸 모델링",
+        "desc": "매장 안쪽 피팅룸 2실과 카운터 구성을 검토한 SketchUp 3D 모델링 컷입니다.",
+        "image": "assets/03_clothing_store/숙녀복 매장_3D_카운터_김태랑.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r5",
+        "title": "05. [D5 렌더링] 숙녀복 매장 — 전체 메인 뷰",
+        "desc": "D5 Render로 구성한 매장 전체 레이아웃, 양측 의류 진열장 및 중앙 디스플레이 테이블 3D 렌더링 컷입니다.",
+        "image": "assets/03_clothing_store/Image(3).jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r6",
+        "title": "06. [D5 렌더링] 피팅룸 & 카운터 존",
+        "desc": "피팅룸 2실, 벽면 디스플레이 패널 및 카운터 구성을 검토한 D5 3D 렌더링 컷입니다.",
+        "image": "assets/03_clothing_store/Image(4).jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r7",
+        "title": "07. [D5 렌더링] 매장 내부 → 출입구 방향 뷰",
+        "desc": "중앙 앤티크 테이블과 원피스 행거 너머로 전면 유리 파사드와 출입구 파티션 구성을 확인하는 D5 3D 렌더링 컷입니다.",
+        "image": "assets/03_clothing_store/Image(5).jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r8",
+        "title": "08. [AI 렌더링] 프렌치 빈티지 숙녀복 매장 — 전체 메인 뷰",
+        "desc": "화이트 브릭 벽면과 양측 화이트 몰딩 의류장, 중앙 앤티크 우드 디스플레이 테이블 및 빈티지 러그, 천장 사각 라인 조명으로 프렌치 빈티지 무드를 구현한 AI 렌더링 메인 뷰입니다.",
+        "image": "assets/03_clothing_store/Gemini_Generated_Image_4226b018cbb7b0e4.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r9",
+        "title": "09. [AI 렌더링] 피팅룸 & 카운터 존",
+        "desc": "세이지 그린 커튼과 샹들리에를 적용한 2개의 피팅룸, 메탈 에코백 디스플레이 월, 미니멀한 카운터가 조화를 이루는 AI 렌더링 뷰입니다.",
+        "image": "assets/03_clothing_store/Gemini_Generated_Image_dbce3ca812783dd9.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r10",
+        "title": "10. [AI 렌더링] 매장 내부 → 출입구 방향 뷰",
+        "desc": "전면 유리 파사드를 통해 자연광이 부드럽게 들어오는 출입구 방향 AI 렌더링 뷰입니다. 중앙 앤티크 우드 디스플레이 테이블, 원피스 행거, 양측 화이트 몰딩 의류장 및 루버 파티션이 균형 있게 어우러집니다.",
+        "image": "assets/03_clothing_store/Gemini_Generated_Image_7e1d16700b39ef3d.jpg",
         "isCustom": true
       }
     ],
@@ -2032,38 +1983,108 @@
     "isCustom": true
   },
   {
-    "id": "proj-04-popup-store",
-    "number": "PROJECT 04",
-    "categoryTag": "브랜드 · 팝업스토어",
-    "categoryName": "팝업스토어",
-    "title": "팝업스토어 프로젝트 (내용 입력 예정)",
+    "id": "proj-02-cafe",
+    "number": "PROJECT 02",
+    "categoryTag": "상업 · 카페",
+    "categoryName": "카페",
+    "title": "카페 — 레코드 리스닝 공간",
     "designer": "김태랑",
     "year": "작업기간: 입력 예정",
-    "area": "면적 입력 예정",
-    "location": "브랜드 경험 · 팝업스토어 설계",
+    "area": "66.1㎡ (20py)",
+    "location": "상업 · 레코드 리스닝 카페",
     "tools": [
       "AutoCAD",
       "SketchUp",
       "D5 Render",
       "AI활용 렌더링"
     ],
-    "concept": "4번 팝업스토어 프로젝트 설명이 들어갈 자리입니다.",
+    "concept": "레코드를 감상할 수 있는 카페 공간으로, 방문객들이 자연스럽게 어우러지고 서로 소통할 수 있도록 내부 공간을 넓고 개방감 있게 배치했습니다.",
     "features": [
-      "주요 설계 포인트 1 (입력 예정)",
-      "주요 설계 포인트 2 (입력 예정)",
-      "주요 설계 포인트 3 (입력 예정)"
+      "레코드 음악을 감상할 수 있는 청음 중심의 카페 공간 기획",
+      "방문객들이 서로 소통할 수 있도록 넓고 여유롭게 배치한 개방형 레이아웃",
+      "AutoCAD 정밀 도면 설계 및 SketchUp·D5 Render·AI활용 렌더링 시각화"
     ],
     "materials": [
-      "마감재 1",
-      "마감재 2"
+      "AutoCAD 도면 기반 설계",
+      "3D & AI Spatial Rendering"
     ],
     "renders": [
       {
         "id": "r1",
-        "title": "3D 메인 투시도 (임시 샘플 이미지)",
-        "desc": "팝업스토어 프로젝트 메인 투시도가 들어갈 자리입니다.",
-        "image": "assets/renders/office_render_02.jpg",
-        "isCustom": false
+        "title": "01. [스케치업] 레코드 리스닝 카페 — 내부 전체 모델링",
+        "desc": "AutoCAD 도면을 기반으로 SketchUp에서 구축한 20평 레코드 리스닝 카페 내부 전체 3D 모델링 뷰입니다.",
+        "image": "assets/02_cafe/카페_전체_김태랑.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r2",
+        "title": "02. [스케치업] 입구 측 공간 모델링",
+        "desc": "입구에서 바라본 중앙 청음 테이블, 창가 소파, 바 카운터 및 천장 조명 배치 3D 모델링 컷입니다.",
+        "image": "assets/02_cafe/카페_입구_김태랑.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r3",
+        "title": "03. [스케치업] 바 카운터 & 중앙 테이블 모델링",
+        "desc": "바 카운터에서 중앙 LP 청음 테이블과 통창 방향을 바라본 SketchUp 3D 모델링 컷입니다.",
+        "image": "assets/02_cafe/카페_카운터_김태랑.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r4",
+        "title": "04. [스케치업] 외부 파사드 뷰 1",
+        "desc": "전면 통창과 출입구 구성을 외부에서 검토한 SketchUp 3D 모델링 컷입니다.",
+        "image": "assets/02_cafe/카페_밖1_김태랑.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r5",
+        "title": "05. [스케치업] 외부 파사드 뷰 2",
+        "desc": "측면 창호와 내부 공간 투영을 외부에서 확인한 SketchUp 3D 모델링 컷입니다.",
+        "image": "assets/02_cafe/카페_밖2_김태랑.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r6",
+        "title": "06. [D5 렌더링] 레코드 리스닝 카페 — 전체 메인 뷰",
+        "desc": "D5 Render로 구현한 레코드 리스닝 카페 전체 레이아웃 및 조명 배치 3D 렌더링 컷입니다.",
+        "image": "assets/02_cafe/D5랜더.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r7",
+        "title": "07. [D5 렌더링] 중앙 청음 테이블 — 턴테이블 & LP 존",
+        "desc": "중앙 LP 청음 테이블과 양옆 창가 소파, 천장 조명 배치를 검토한 D5 3D 렌더링 컷입니다.",
+        "image": "assets/02_cafe/D5랜더2.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r8",
+        "title": "08. [D5 렌더링] 바 카운터 & 입구 측 뷰",
+        "desc": "바 카운터, 출입구 동선, 펜던트 및 사각 프레임 조명 배치를 시각화한 D5 3D 렌더링 컷입니다.",
+        "image": "assets/02_cafe/D5랜더(1).jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r9",
+        "title": "09. [AI 렌더링] 레코드 리스닝 카페 — 전체 메인 뷰",
+        "desc": "통창 너머 노을 뷰와 함께 중앙 LP 청음 테이블, 창가 체크 패턴 소파, 대리석 바 카운터, 천장 사각 프레임 조명 및 원형 냉난방기가 어우러진 20평 레코드 리스닝 카페 AI 렌더링 메인 뷰입니다.",
+        "image": "assets/02_cafe/Gemini_Generated_Image_4f1a09724ba5f256.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r10",
+        "title": "10. [AI 렌더링] 중앙 청음 테이블 — 턴테이블 & LP 수납 존",
+        "desc": "카운터 측에서 바라본 중앙 LP 청음 테이블 정면 뷰입니다. 턴테이블 3대와 하단 LP 수납장, 양측 창가 소파와 통창 전경이 개방감 있게 연결되도록 구성했습니다.",
+        "image": "assets/02_cafe/Gemini_Generated_Image_c4e118b305b1f8fd.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r11",
+        "title": "11. [AI 렌더링] 바 카운터 & 입구 측 뷰",
+        "desc": "다크 톤 포인트 벽면과 펜던트 조명, 대리석 에스프레소 바 카운터, 중앙 청음 테이블 및 창가 소파가 조화를 이루는 입구 측 AI 렌더링 뷰입니다.",
+        "image": "assets/02_cafe/Gemini_Generated_Image_5b61c87708f05c9c.jpg",
+        "isCustom": true
       }
     ],
     "drawings": [
@@ -2072,10 +2093,10 @@
         "key": "floor",
         "title": "01. 평면도 (Floor Plan)",
         "scale": "S = 1:50",
-        "desc": "팝업스토어 평면도가 들어갈 자리입니다.",
-        "image": "assets/cad/p4_floor.svg?v=6",
+        "desc": "상단 바 카운터, 중앙 6인 소통 테이블, 좌측·하단 소파 존으로 구성된 20평 레코드 리스닝 카페 평면도입니다.",
+        "image": "assets/02_cafe/cafe_floor_plan.png",
         "enabled": true,
-        "isCustom": false,
+        "isCustom": true,
         "isDefault": true
       },
       {
@@ -2083,10 +2104,10 @@
         "key": "ceiling",
         "title": "02. 천장도 (Reflected Ceiling Plan)",
         "scale": "S = 1:50",
-        "desc": "팝업스토어 천장도가 들어갈 자리입니다.",
-        "image": "assets/cad/p4_ceiling.svg?v=6",
+        "desc": "중앙 공조 설비와 사각 펜던트·벽면 스포트라이트 조명을 배치한 20평 레코드 리스닝 카페 천장도입니다.",
+        "image": "assets/02_cafe/cafe_ceiling_plan.png",
         "enabled": true,
-        "isCustom": false,
+        "isCustom": true,
         "isDefault": true
       },
       {
@@ -2094,9 +2115,9 @@
         "key": "elevation",
         "title": "03. 입면도 (Elevation Plan)",
         "scale": "S = 1:30",
-        "desc": "팝업스토어 입면도가 들어갈 자리입니다.",
-        "image": "assets/cad/p4_elevation.svg?v=6",
-        "enabled": true,
+        "desc": "카페 입면도가 들어갈 자리입니다.",
+        "image": "assets/cad/p1_elevation.svg?v=6",
+        "enabled": false,
         "isCustom": false,
         "isDefault": true
       },
@@ -2105,48 +2126,210 @@
         "key": "detail",
         "title": "04. 부분상세도 (Section Detail)",
         "scale": "S = 1:10",
-        "desc": "팝업스토어 부분상세도가 들어갈 자리입니다.",
-        "image": "assets/cad/p4_detail.svg?v=6",
+        "desc": "카페 부분상세도가 들어갈 자리입니다.",
+        "image": "assets/cad/p1_detail.svg?v=6",
         "enabled": false,
         "isCustom": false,
         "isDefault": true
       }
     ],
-    "isCustom": false
+    "isCustom": true
   },
   {
-    "id": "proj-05-popup-exhibition",
-    "number": "PROJECT 05",
-    "categoryTag": "전시 · 팝업전시회",
-    "categoryName": "팝업전시회",
-    "title": "팝업전시회 프로젝트 (내용 입력 예정)",
+    "id": "proj-04-popup-store",
+    "number": "PROJECT 03",
+    "categoryTag": "브랜드 · 뷰티 팝업스토어",
+    "categoryName": "팝업스토어",
+    "title": "뷰티 팝업스토어",
     "designer": "김태랑",
     "year": "작업기간: 입력 예정",
-    "area": "면적 입력 예정",
-    "location": "전시 공간 · 팝업전시회 설계",
+    "area": "약 300㎡ (약 90py)",
+    "location": "상업 · 뷰티 브랜드 체험형 팝업스토어",
     "tools": [
       "AutoCAD",
       "SketchUp",
       "D5 Render",
       "AI활용 렌더링"
     ],
-    "concept": "5번 팝업전시회 프로젝트 설명이 들어갈 자리입니다.",
+    "concept": "뷰티 브랜드 체험을 중심으로 기획한 팝업스토어 공간입니다. 좌측 입구의 전시대와 계산대, 중앙 곡선형 판매품 디스플레이, 체험실, 뽑기 존, 대형 타원형 모형 포토존과 포토부스, 거울 존을 자연스러운 순환 동선으로 구성하고 AutoCAD 1:100 평면도·천장도와 3D·AI 활용 렌더링으로 구현했습니다.",
     "features": [
-      "주요 설계 포인트 1 (입력 예정)",
-      "주요 설계 포인트 2 (입력 예정)",
-      "주요 설계 포인트 3 (입력 예정)"
+      "입구 전시대·판매품 디스플레이·체험실·뽑기 존에서 모형 포토존·포토부스·출구로 이어지는 체험형 동선 계획",
+      "대형 타원형 모형 포토존, 포토부스, 거울·판넬 등 방문객 참여형 브랜드 콘텐츠 공간 배치",
+      "AutoCAD 1:100 평면도·천장도(RCP) 설계 및 SketchUp·D5 Render·AI활용 렌더링 파이프라인 시각화"
     ],
     "materials": [
-      "마감재 1",
-      "마감재 2"
+      "Beauty Pop-up Concept",
+      "AutoCAD 1:100 도면 설계",
+      "3D & AI Spatial Rendering"
     ],
     "renders": [
       {
         "id": "r1",
-        "title": "3D 메인 투시도 (임시 샘플 이미지)",
-        "desc": "팝업전시회 프로젝트 메인 투시도가 들어갈 자리입니다.",
-        "image": "assets/renders/furniture_render_01.jpg",
-        "isCustom": false
+        "title": "01. [스케치업] 중앙 판매품 디스플레이 존 모델링",
+        "desc": "AutoCAD 도면을 기반으로 SketchUp에서 구축한 곡선형 판매품 진열대와 원형 천장 조명 3D 모델링 뷰입니다.",
+        "image": "assets/04_popup_store/03_뷰티팝업스토어_3D_진열대_김태랑.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r2",
+        "title": "02. [스케치업] 대형 제품 모형 포토존 모델링",
+        "desc": "대형 제품 모형 오브제와 전면 거울 월 구성을 검토한 SketchUp 3D 모델링 컷입니다.",
+        "image": "assets/04_popup_store/03_뷰티팝업스토어_3D_포토존_김태랑.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r3",
+        "title": "03. [스케치업] 아트 패널 & 체험존 1 모델링",
+        "desc": "벽면 아트 패널과 시연 카운터 배치를 구성한 SketchUp 3D 모델링 컷입니다.",
+        "image": "assets/04_popup_store/03_뷰티팝업스토어_3D_체험존1_김태랑.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r4",
+        "title": "04. [스케치업] 포토부스 & 뽑기 존 (체험존 2) 모델링",
+        "desc": "포토부스와 뽑기 머신 동선 배치를 검토한 SketchUp 3D 모델링 컷입니다.",
+        "image": "assets/04_popup_store/03_뷰티팝업스토어_3D_체험존2_김태랑.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r5",
+        "title": "05. [스케치업] DIY 컬러 체험실 (체험존 3) 모델링",
+        "desc": "체험실 내부 테이블과 벽면 수납장 구성을 구축한 SketchUp 3D 모델링 컷입니다.",
+        "image": "assets/04_popup_store/03_뷰티팝업스토어_3D_체험존3_김태랑.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r6",
+        "title": "06. [스케치업] 체험실 입구 모델링",
+        "desc": "스탬프 존과 체험실 진입부 구성을 검토한 SketchUp 3D 모델링 컷입니다.",
+        "image": "assets/04_popup_store/03_뷰티팝업스토어_3D_체험존3입구_김태랑.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r7",
+        "title": "07. [스케치업] 결제 카운터 존 모델링",
+        "desc": "결제 카운터와 후면 공간 구성을 검토한 SketchUp 3D 모델링 컷입니다.",
+        "image": "assets/04_popup_store/03_뷰티팝업스토어_3D_카운터_김태랑.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r8",
+        "title": "08. [스케치업] 메인 순환 복도 모델링",
+        "desc": "입구부터 진열대·체험존·포토부스로 이어지는 전체 순환 동선 SketchUp 3D 모델링 컷입니다.",
+        "image": "assets/04_popup_store/03_뷰티팝업스토어_3D_복도_김태랑.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r9",
+        "title": "09. [D5 렌더링] 중앙 판매품 디스플레이 존",
+        "desc": "D5 Render로 구성한 곡선형 진열대와 천장 원형 링 조명 3D 렌더링 컷입니다.",
+        "image": "assets/04_popup_store/진열대.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r10",
+        "title": "10. [D5 렌더링] 대형 제품 모형 포토존",
+        "desc": "대형 제품 모형과 전면 거울, 펜던트 조명 배치를 검토한 D5 3D 렌더링 컷입니다.",
+        "image": "assets/04_popup_store/포토존.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r11",
+        "title": "11. [D5 렌더링] 아트 패널 & 체험존 1",
+        "desc": "아트 패널과 사각 라인 조명, 시연 카운터 구성을 시각화한 D5 3D 렌더링 컷입니다.",
+        "image": "assets/04_popup_store/체험존1.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r12",
+        "title": "12. [D5 렌더링] 포토부스 & 뽑기 존 (체험존 2)",
+        "desc": "포토부스와 뽑기 머신 동선 배치를 구성한 D5 3D 렌더링 컷입니다.",
+        "image": "assets/04_popup_store/체험존2.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r13",
+        "title": "13. [D5 렌더링] DIY 컬러 체험실 (체험존 3)",
+        "desc": "체험실 내부 테이블과 벽면 수납장 구성을 시각화한 D5 3D 렌더링 컷입니다.",
+        "image": "assets/04_popup_store/체험존3.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r14",
+        "title": "14. [D5 렌더링] 체험실 입구",
+        "desc": "스탬프 존과 체험실 진입부 구성을 검토한 D5 3D 렌더링 컷입니다.",
+        "image": "assets/04_popup_store/체험존3_입구.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r15",
+        "title": "15. [D5 렌더링] 결제 카운터 존",
+        "desc": "카운터와 후면 커튼·라인 조명 배치를 구성한 D5 3D 렌더링 컷입니다.",
+        "image": "assets/04_popup_store/카운터.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r16",
+        "title": "16. [D5 렌더링] 메인 순환 복도",
+        "desc": "전체 순환 복도와 천장 설비·조명 배치를 시각화한 D5 3D 렌더링 컷입니다.",
+        "image": "assets/04_popup_store/복도.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r17",
+        "title": "17. [AI 렌더링] 중앙 판매품 디스플레이 존",
+        "desc": "시그니처 핑크 톤의 곡선형 디스플레이 진열대와 거울, 천장 원형 링 조명이 어우러져 방문객이 뷰티 제품을 자유롭게 테스트할 수 있는 메인 공간 AI 렌더링 뷰입니다.",
+        "image": "assets/04_popup_store/AI_진열대_사람.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r18",
+        "title": "18. [AI 렌더링] 대형 제품 모형 포토존 & 거울 월",
+        "desc": "대형 립·틴트 제품 모형 오브제와 전면 대형 거울, 웨이브 펜던트 조명을 배치해 방문객의 인증샷과 브랜드 경험을 극대화한 포토존 AI 렌더링 뷰입니다.",
+        "image": "assets/04_popup_store/AI_포토존_사람.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r19",
+        "title": "19. [AI 렌더링] 아트 패널 & 브랜드 체험존 1",
+        "desc": "비비드 핑크 벽면 위 라벤더 패널과 브랜드 아트워크, 제품 시연 카운터 및 펜던트 조명을 조합한 감각적인 전시·포토 체험존 AI 렌더링 뷰입니다.",
+        "image": "assets/04_popup_store/AI_체험존1_사람.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r20",
+        "title": "20. [AI 렌더링] 포토부스 & 뽑기 존 (체험존 2)",
+        "desc": "베이지 톤 커튼 포토부스와 캡슐 뽑기 머신, 대형 제품 모형 오브제를 자연스럽게 연결해 즐길 거리를 더한 참여형 체험존 AI 렌더링 뷰입니다.",
+        "image": "assets/04_popup_store/AI_체험존2_사람.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r21",
+        "title": "21. [AI 렌더링] DIY 컬러 체험실 (체험존 3)",
+        "desc": "파스텔 옐로우·스카이블루 파티션 테이블과 핑크 월 수납장으로 구성해 방문객이 직접 컬러 조색을 체험할 수 있는 워크숍 공간 AI 렌더링 뷰입니다.",
+        "image": "assets/04_popup_store/AI_체험존3_사람.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r22",
+        "title": "22. [AI 렌더링] 체험실 입구 & 스탬프 존",
+        "desc": "입구 양측의 레드 스탬프 머신과 입체 구체 오브제 너머로 체험실 내부 수납 벽면이 시선적으로 연결되는 진입부 AI 렌더링 뷰입니다.",
+        "image": "assets/04_popup_store/AI_체험존3_입구.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r23",
+        "title": "23. [AI 렌더링] 결제 카운터 존",
+        "desc": "마젠타 텍스처 월과 시스루 화이트 커튼, 미니멀한 베이지 카운터 및 라인 조명으로 정돈된 결제·안내 공간 AI 렌더링 뷰입니다.",
+        "image": "assets/04_popup_store/AI_카운터_사람.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r24",
+        "title": "24. [AI 렌더링] 메인 순환 복도 & 전체 동선",
+        "desc": "입구에서 진열대, 체험존, 포토부스로 이어지는 전체 순환 동선과 천장 원형 조명·원형 냉난방기 배치를 한눈에 보여주는 복도 AI 렌더링 뷰입니다.",
+        "image": "assets/04_popup_store/AI_ 복도.jpg",
+        "isCustom": true
       }
     ],
     "drawings": [
@@ -2154,22 +2337,194 @@
         "id": "floor",
         "key": "floor",
         "title": "01. 평면도 (Floor Plan)",
-        "scale": "S = 1:50",
-        "desc": "팝업전시회 평면도가 들어갈 자리입니다.",
-        "image": "assets/cad/p1_floor.svg?v=6",
+        "scale": "S = 1:100",
+        "desc": "입구, 전시대, 계산대, 중앙 판매품 디스플레이, 체험실, 뽑기 존, 대형 타원형 모형 포토존, 포토부스, 거울, 출구를 배치한 1:100 뷰티 팝업스토어 평면도입니다.",
+        "image": "assets/04_popup_store/popup_floor_plan.png",
         "enabled": true,
-        "isCustom": false,
+        "isCustom": true,
         "isDefault": true
       },
       {
         "id": "ceiling",
         "key": "ceiling",
         "title": "02. 천장도 (Reflected Ceiling Plan)",
-        "scale": "S = 1:50",
-        "desc": "팝업전시회 천장도가 들어갈 자리입니다.",
-        "image": "assets/cad/p1_ceiling.svg?v=6",
+        "scale": "S = 1:100",
+        "desc": "중앙 원형 천장 조명 3개, 사각 등박스·라인 조명, 다운라이트, 천장형 원형 냉난방기 2대 및 스위치 배선을 계획한 1:100 천장도입니다.",
+        "image": "assets/04_popup_store/popup_ceiling_plan.png",
         "enabled": true,
+        "isCustom": true,
+        "isDefault": true
+      },
+      {
+        "id": "elevation",
+        "key": "elevation",
+        "title": "03. 입면도 (E01-D · E02-A · E03-A)",
+        "scale": "S = 1:60",
+        "desc": "포토존 대형 제품 모형·거울, 중앙 판매품 진열대, 체험실 수납장 및 포토부스 구간의 수직 비례와 높이를 정리한 1:60 입면도(E01-D, E02-A, E03-A)입니다.",
+        "image": "assets/04_popup_store/popup_elevation_01.png",
+        "enabled": true,
+        "isCustom": true,
+        "isDefault": true
+      },
+      {
+        "id": "elevation-2",
+        "key": "elevation",
+        "title": "04. 입면도 (E01-B)",
+        "scale": "S = 1:50",
+        "desc": "결제 카운터, 스탬프 존, 체험실 진입부 및 입체 구체 오브제 벽면의 입면 구성을 정리한 1:50 입면도(E01-B)입니다.",
+        "image": "assets/04_popup_store/popup_elevation_02.png",
+        "enabled": true,
+        "isCustom": true,
+        "isDefault": false
+      },
+      {
+        "id": "detail",
+        "key": "detail",
+        "title": "05. 부분상세도 (Section Detail)",
+        "scale": "S = 1:10",
+        "desc": "뷰티 팝업스토어 부분상세도가 들어갈 자리입니다.",
+        "image": "assets/cad/p4_detail.svg?v=6",
+        "enabled": false,
         "isCustom": false,
+        "isDefault": true
+      }
+    ],
+    "isCustom": true
+  },
+  {
+    "id": "proj-05-popup-exhibition",
+    "number": "PROJECT 04",
+    "categoryTag": "전시 · 팝업전시회",
+    "categoryName": "팝업전시회",
+    "title": "이상한 나라의 앨리스 팝업전시회",
+    "designer": "김태랑",
+    "year": "작업기간: 입력 예정",
+    "area": "330.6㎡ (100py)",
+    "location": "전시 공간 · 팝업전시회 설계",
+    "tools": [
+      "AutoCAD",
+      "SketchUp",
+      "D5 Render",
+      "AI활용 렌더링"
+    ],
+    "concept": "‘이상한 나라의 앨리스’를 주제로 기획한 팝업전시회 공간입니다. 큰 회중시계 모형과 천장에 매달린 의자·찻잔·책 오브제, 3가지 콘셉트 포토존(대형·소형 의자 및 책상, 카드가 흘러내리는 대형 찻잔, 콘셉트 거울 벽), 장미 덩굴 벽·원화 삽화·키보드 자판 연출과 콘셉트 쿠키·음료 공간을 AutoCAD 1:100 평면도·천장도와 3D·AI 활용 렌더링으로 구현했습니다.",
+    "features": [
+      "큰 회중시계 모형과 천장 오브제(의자·찻잔·책), 장미 덩굴 벽·원화 삽화로 구현한 앨리스 세계관 연출",
+      "포토존 3곳(대형·소형 가구 착시 존, 카드가 흘러내리는 대형 찻잔 존, 콘셉트 거울 벽) 및 티파티·콘셉트 쿠키·음료 공간 구성",
+      "AutoCAD 1:100 평면도·천장도(RCP) 설계 및 SketchUp·D5 Render·AI활용 렌더링 파이프라인 시각화"
+    ],
+    "materials": [
+      "Alice Theme Exhibition",
+      "AutoCAD 1:100 도면 설계",
+      "3D & AI Spatial Rendering"
+    ],
+    "renders": [
+      {
+        "id": "r1",
+        "title": "01. [D5 렌더링] 메인 포토존 — 대형 회중시계 & 원화",
+        "desc": "SketchUp·D5 Render로 구성한 대형 회중시계 및 흰 토끼 원화 포토존의 3D 렌더링 컷입니다.",
+        "image": "assets/05_popup_exhibition/시계.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r2",
+        "title": "02. [D5 렌더링] 착시 포토존 — 대형·소형 가구 대비",
+        "desc": "대형·소형 의자와 테이블의 스케일 대비를 검토한 착시 포토존 D5 3D 렌더링 컷입니다.",
+        "image": "assets/05_popup_exhibition/착시.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r3",
+        "title": "03. [D5 렌더링] 공중 오브제 존 — 매달린 의자·책·찻잔",
+        "desc": "벽면 랜턴 조명과 공중 오브제 배치를 시각화한 D5 3D 렌더링 컷입니다.",
+        "image": "assets/05_popup_exhibition/공중의자.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r4",
+        "title": "04. [D5 렌더링] 티파티 존 — 화이트 테이블 & 모자 스탠드",
+        "desc": "티파티 테이블과 의자, 모자 걸이 스탠드 배치를 구성한 D5 3D 렌더링 컷입니다.",
+        "image": "assets/05_popup_exhibition/티파티.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r5",
+        "title": "05. [D5 렌더링] 콘셉트 F&B 존 — 쿠키 & 음료 테이블",
+        "desc": "콘셉트 쿠키와 음료 테이블 및 펜던트 조명 배치를 구성한 D5 3D 렌더링 컷입니다.",
+        "image": "assets/05_popup_exhibition/음식.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r6",
+        "title": "06. [AI 렌더링] 메인 포토존 — 대형 회중시계 & 흰 토끼 원화",
+        "desc": "민트빛 벽면 위에 대형 골드 회중시계 모형과 흰 토끼 원화 삽화, 전구 펜던트 조명을 배치해 전시 도입부의 시선을 사로잡는 메인 공간입니다.",
+        "image": "assets/05_popup_exhibition/Gemini_Generated_Image_7b71487ee6c8201d.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r7",
+        "title": "07. [AI 렌더링] 카드 폭포 존 — 대형 찻잔 & 카드 타워",
+        "desc": "벽면에서 기울어진 대형 화이트 찻잔에서 트럼프 카드가 쏟아져 내리는 오브제와 바닥 카드 타워, 샹들리에·랜턴 조명으로 판타지 분위기를 극대화한 포토존입니다.",
+        "image": "assets/05_popup_exhibition/Gemini_Generated_Image_1c5a75975f17edbb.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r8",
+        "title": "08. [AI 렌더링] 거울 포토존 — 트럼프 카드·찻잔·장미 덩굴 벽",
+        "desc": "딥그린 벽면 위에 트럼프 카드, 찻잔, 흰 장미 덩굴로 프레임 장식을 더한 원형 거울 6개를 리듬감 있게 배치한 콘셉트 거울 벽 포토존입니다.",
+        "image": "assets/05_popup_exhibition/Gemini_Generated_Image_938d845e21dff6fd.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r9",
+        "title": "09. [AI 렌더링] 착시 포토존 — 대형·소형 의자 및 테이블",
+        "desc": "딥 퍼플 벽면과 화이트 타일 바닥 위에 극단적인 스케일 대비를 준 대형·소형 테이블과 의자, 모자 스탠드를 배치해 앨리스의 크기 변화 서사를 체험하는 착시 포토존입니다.",
+        "image": "assets/05_popup_exhibition/Gemini_Generated_Image_8caeff9086a375d6.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r10",
+        "title": "10. [AI 렌더링] 공중 오브제 존 — 매달린 의자·책·찻잔",
+        "desc": "앤티크 랜턴 벽등과 함께 공중에 떠 있는 의자, 펼쳐진 책, 찻잔 오브제를 입체적으로 배치해 몽환적인 원더랜드 분위기를 연출한 구간입니다.",
+        "image": "assets/05_popup_exhibition/Gemini_Generated_Image_d377183f40f31cd7.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r11",
+        "title": "11. [AI 렌더링] 티파티 존 — 클래식 화이트 티파티 테이블",
+        "desc": "화이트 클래식 테이블과 의자, 유리 돔 디저트·찻주전자 소품, 모자 장식 스탠드로 ‘미친 모자장수의 티파티’ 콘셉트를 재현한 공간입니다.",
+        "image": "assets/05_popup_exhibition/Gemini_Generated_Image_6d96473a62f67a70.jpg",
+        "isCustom": true
+      },
+      {
+        "id": "r12",
+        "title": "12. [AI 렌더링] 콘셉트 F&B 존 — 쿠키 & 음료 공간",
+        "desc": "핑크·블랙 원형 테이블 위에 콘셉트 쿠키와 음료를 진열하고 펜던트 조명으로 포인트를 준 관람객 휴식 및 체험 공간입니다.",
+        "image": "assets/05_popup_exhibition/Gemini_Generated_Image_16a18327fab5e6cc.jpg",
+        "isCustom": true
+      }
+    ],
+    "drawings": [
+      {
+        "id": "floor",
+        "key": "floor",
+        "title": "01. 평면도 (Floor Plan)",
+        "scale": "S = 1:100",
+        "desc": "큰 회중시계 모형, 포토존 1~3(대형·소형 의자 및 책상, 카드가 흘러내리는 대형 찻잔, 콘셉트 거울 벽), 장미 덩굴 벽·원화 삽화·키보드 자판 및 콘셉트 쿠키·음료 공간을 배치한 1:100 평면도입니다.",
+        "image": "assets/05_popup_exhibition/exhibition_floor_plan.png",
+        "enabled": true,
+        "isCustom": true,
+        "isDefault": true
+      },
+      {
+        "id": "ceiling",
+        "key": "ceiling",
+        "title": "02. 천장도 (Reflected Ceiling Plan)",
+        "scale": "S = 1:100",
+        "desc": "레일 조명(2000×2000 5EA·3000 1EA), 펜던트 조명(226×226 11EA·500×500 4EA), 조명 1000(1EA), 삼성 천장형 원형 냉난방기(2EA), 화재감지기(7EA), 출구등(3EA), 점검구(2EA)를 계획한 1:100 천장도입니다.",
+        "image": "assets/05_popup_exhibition/exhibition_ceiling_plan.png",
+        "enabled": true,
+        "isCustom": true,
         "isDefault": true
       },
       {
@@ -2179,23 +2534,177 @@
         "scale": "S = 1:30",
         "desc": "팝업전시회 입면도가 들어갈 자리입니다.",
         "image": "assets/cad/p1_elevation.svg?v=6",
-        "enabled": true,
+        "enabled": false,
         "isCustom": false,
         "isDefault": true
       },
       {
         "id": "detail",
         "key": "detail",
-        "title": "04. 부분상세도 (Section Detail)",
-        "scale": "S = 1:10",
-        "desc": "팝업전시회 부분상세도가 들어갈 자리입니다.",
-        "image": "assets/cad/p1_detail.svg?v=6",
-        "enabled": false,
-        "isCustom": false,
+        "title": "03. A-01 평면 상세도",
+        "scale": "S = 1:50",
+        "desc": "이상한 나라의 앨리스 팝업전시회 주요 구간(A-01)의 가구·벽체·치수 계획을 확대한 1:50 평면 상세도입니다.",
+        "image": "assets/05_popup_exhibition/exhibition_detail_01.png",
+        "enabled": true,
+        "isCustom": true,
         "isDefault": true
+      },
+      {
+        "id": "detail-2",
+        "key": "detail",
+        "title": "04. A-02 평면 상세도",
+        "scale": "S = 1:50",
+        "desc": "팝업전시회 주요 구간(A-02)의 오브제 배치와 동선 치수를 정리한 1:50 평면 상세도입니다.",
+        "image": "assets/05_popup_exhibition/exhibition_detail_02.png",
+        "enabled": true,
+        "isCustom": true,
+        "isDefault": false
+      },
+      {
+        "id": "detail-3",
+        "key": "detail",
+        "title": "05. A-03 평면 상세도",
+        "scale": "S = 1:50",
+        "desc": "팝업전시회 주요 구간(A-03)의 전시 연출과 세부 치수를 정리한 1:50 평면 상세도입니다.",
+        "image": "assets/05_popup_exhibition/exhibition_detail_03.png",
+        "enabled": true,
+        "isCustom": true,
+        "isDefault": false
+      },
+      {
+        "id": "detail-4",
+        "key": "detail",
+        "title": "06. A-04 평면 상세도",
+        "scale": "S = 1:50",
+        "desc": "팝업전시회 주요 구간(A-04)의 포토존 및 가구 배치를 정리한 1:50 평면 상세도입니다.",
+        "image": "assets/05_popup_exhibition/exhibition_detail_04.png",
+        "enabled": true,
+        "isCustom": true,
+        "isDefault": false
+      },
+      {
+        "id": "detail-5",
+        "key": "detail",
+        "title": "07. A-05 평면 상세도",
+        "scale": "S = 1:50",
+        "desc": "팝업전시회 주요 구간(A-05)의 세부 평면 구성을 정리한 1:50 평면 상세도입니다.",
+        "image": "assets/05_popup_exhibition/exhibition_detail_05.png",
+        "enabled": true,
+        "isCustom": true,
+        "isDefault": false
+      },
+      {
+        "id": "lighting-1",
+        "key": "ceiling",
+        "title": "08. B-01 전등설비 상세도",
+        "scale": "S = 1:50",
+        "desc": "팝업전시회 B-01 구간의 레일 조명·펜던트 조명 간격 및 천장 설비 치수를 정리한 1:50 전등설비 상세도입니다.",
+        "image": "assets/05_popup_exhibition/exhibition_lighting_01.png",
+        "enabled": true,
+        "isCustom": true,
+        "isDefault": false
+      },
+      {
+        "id": "lighting-2",
+        "key": "ceiling",
+        "title": "09. B-02 전등설비 상세도",
+        "scale": "S = 1:50",
+        "desc": "팝업전시회 B-02 구간의 조명 기구 배치와 간격 치수를 정리한 1:50 전등설비 상세도입니다.",
+        "image": "assets/05_popup_exhibition/exhibition_lighting_02.png",
+        "enabled": true,
+        "isCustom": true,
+        "isDefault": false
+      },
+      {
+        "id": "lighting-3",
+        "key": "ceiling",
+        "title": "10. B-03 전등설비 상세도",
+        "scale": "S = 1:50",
+        "desc": "팝업전시회 B-03 구간의 조명 기구 배치와 간격 치수를 정리한 1:50 전등설비 상세도입니다.",
+        "image": "assets/05_popup_exhibition/exhibition_lighting_03.png",
+        "enabled": true,
+        "isCustom": true,
+        "isDefault": false
+      },
+      {
+        "id": "lighting-4",
+        "key": "ceiling",
+        "title": "11. B-04 전등설비 상세도",
+        "scale": "S = 1:50",
+        "desc": "팝업전시회 B-04 구간의 조명 기구 배치와 간격 치수를 정리한 1:50 전등설비 상세도입니다.",
+        "image": "assets/05_popup_exhibition/exhibition_lighting_04.png",
+        "enabled": true,
+        "isCustom": true,
+        "isDefault": false
+      },
+      {
+        "id": "lighting-5",
+        "key": "ceiling",
+        "title": "12. B-05 전등설비 상세도",
+        "scale": "S = 1:50",
+        "desc": "팝업전시회 B-05 구간의 조명 기구 배치와 간격 치수를 정리한 1:50 전등설비 상세도입니다.",
+        "image": "assets/05_popup_exhibition/exhibition_lighting_05.png",
+        "enabled": true,
+        "isCustom": true,
+        "isDefault": false
+      },
+      {
+        "id": "fire-1",
+        "key": "detail",
+        "title": "13. C-01 소방설비 상세도",
+        "scale": "S = 1:50",
+        "desc": "팝업전시회 C-01 구간의 화재감지기·출구등 및 설비 이격 치수를 정리한 1:50 소방설비 상세도입니다.",
+        "image": "assets/05_popup_exhibition/exhibition_fire_01.png",
+        "enabled": true,
+        "isCustom": true,
+        "isDefault": false
+      },
+      {
+        "id": "fire-2",
+        "key": "detail",
+        "title": "14. C-02 소방설비 상세도",
+        "scale": "S = 1:50",
+        "desc": "팝업전시회 C-02 구간의 소방설비 배치와 치수를 정리한 1:50 소방설비 상세도입니다.",
+        "image": "assets/05_popup_exhibition/exhibition_fire_02.png",
+        "enabled": true,
+        "isCustom": true,
+        "isDefault": false
+      },
+      {
+        "id": "fire-3",
+        "key": "detail",
+        "title": "15. C-03 소방설비 상세도",
+        "scale": "S = 1:50",
+        "desc": "팝업전시회 C-03 구간의 소방설비 배치와 치수를 정리한 1:50 소방설비 상세도입니다.",
+        "image": "assets/05_popup_exhibition/exhibition_fire_03.png",
+        "enabled": true,
+        "isCustom": true,
+        "isDefault": false
+      },
+      {
+        "id": "fire-4",
+        "key": "detail",
+        "title": "16. C-04 소방설비 상세도",
+        "scale": "S = 1:50",
+        "desc": "팝업전시회 C-04 구간의 소방설비 배치와 치수를 정리한 1:50 소방설비 상세도입니다.",
+        "image": "assets/05_popup_exhibition/exhibition_fire_04.png",
+        "enabled": true,
+        "isCustom": true,
+        "isDefault": false
+      },
+      {
+        "id": "fire-5",
+        "key": "detail",
+        "title": "17. C-05 소방설비 상세도",
+        "scale": "S = 1:50",
+        "desc": "팝업전시회 C-05 구간의 소방설비 배치와 치수를 정리한 1:50 소방설비 상세도입니다.",
+        "image": "assets/05_popup_exhibition/exhibition_fire_05.png",
+        "enabled": true,
+        "isCustom": true,
+        "isDefault": false
       }
     ],
-    "isCustom": false
+    "isCustom": true
   }
 ];
 
@@ -2206,11 +2715,13 @@
     let currentActiveMediaIndex = 0;
     let currentActiveView = 'render'; // 'render' or drawing.id
     let currentActiveRenderIndex = 0;
-    let currentUploadProjectId = 'proj-01-residential';
+    let currentUploadProjectId = 'proj-03-clothing-store';
     let currentUploadTab = 'drawings'; // 'drawings' or 'renders'
 
-    // 프로젝트 메인 썸네일 getter 헬퍼
+    // 프로젝트 메인 썸네일 getter 헬퍼 (⭐️ 활성화된 2D 도면 우선 노출, 없으면 3D 렌더 폴백)
     function getProjectThumbnail(p) {
+      const primaryDrawing = getProjectHoverDrawing(p);
+      if (primaryDrawing && primaryDrawing.image) return primaryDrawing.image;
       return (p.renders && p.renders.length > 0) ? p.renders[0].image : '';
     }
 
@@ -2222,28 +2733,12 @@
       return p.drawings.find(d => d.enabled) || null;
     }
 
-    // ⭐️ [프로젝트 활성 미디어(3D 렌더 + 활성화된 2D 도면) 통합 목록 헬퍼] ⭐️
+    // ⭐️ [프로젝트 활성 미디어(활성화된 2D 도면 → 3D 렌더) 통합 목록 헬퍼] ⭐️
     function getProjectActiveMedia(p) {
       if (!p) return [];
       const items = [];
 
-      // 1. 3D 렌더 목록
-      const renders = p.renders || [];
-      renders.forEach((r, idx) => {
-        items.push({
-          mediaType: '3d',
-          id: r.id || `render_${idx}`,
-          renderIndex: idx,
-          title: r.title || `3D 하이퍼리얼 렌더 컷 #${idx + 1}`,
-          desc: r.desc || '공간의 마감재 질감과 조명 연출을 실시간 레이트레이싱 기법으로 시각화한 투시도입니다.',
-          image: r.image,
-          scale: idx === 0 ? '⭐ 3D MAIN' : '3D VIEW',
-          tag: `🖼️ 3D Render Perspective (${idx + 1}/${renders.length || 1})`,
-          isPrimary: idx === 0
-        });
-      });
-
-      // 2. 활성화된 2D 도면 목록 (⚠️ d.enabled === true인 도면만 엄격히 수록)
+      // 1. 활성화된 2D 도면 목록 우선 (⚠️ d.enabled === true인 도면만 엄격히 수록)
       const drawings = p.drawings || [];
       const activeDrawings = drawings.filter(d => d.enabled === true);
       activeDrawings.forEach((d, idx) => {
@@ -2263,6 +2758,22 @@
         });
       });
 
+      // 2. 3D 렌더 목록 (2D 도면 뒤에 이어서 순환)
+      const renders = p.renders || [];
+      renders.forEach((r, idx) => {
+        items.push({
+          mediaType: '3d',
+          id: r.id || `render_${idx}`,
+          renderIndex: idx,
+          title: r.title || `3D 하이퍼리얼 렌더 컷 #${idx + 1}`,
+          desc: r.desc || '공간의 마감재 질감과 조명 연출을 실시간 레이트레이싱 기법으로 시각화한 투시도입니다.',
+          image: r.image,
+          scale: idx === 0 ? '⭐ 3D MAIN' : '3D VIEW',
+          tag: `🖼️ 3D Render Perspective (${idx + 1}/${renders.length || 1})`,
+          isPrimary: idx === 0
+        });
+      });
+
       return items;
     }
 
@@ -2270,74 +2781,110 @@
     // ⭐️ [프로젝트 목록 메인 렌더링 (동적 도면 & 다중 렌더 반영)] ⭐️
     // ========================================================
     function renderProjects() {
+      // 좌측 사이드바 퀵 인덱스 네비게이션 동적 동기화
+      const sidebarNav = document.getElementById('sidebar-project-nav');
+      const sidebarCount = document.getElementById('sidebar-project-count');
+      if (sidebarCount) {
+        sidebarCount.innerText = `01 — 0${PROJECTS.length}`;
+      }
+      if (sidebarNav) {
+        sidebarNav.innerHTML = PROJECTS.map((p, idx) => `
+          <li>
+            <a
+              href="#project-card-${p.id}"
+              class="flex items-center justify-between gap-2 py-2 px-2.5 text-[#4F615A] hover:text-[#3B4A44] hover:bg-[#E3EEE9]/80 transition-colors group"
+            >
+              <span class="flex items-center gap-2 truncate">
+                <span class="font-mono text-[11px] font-bold text-[#3A7D6B] shrink-0">0${idx + 1}</span>
+                <span class="font-medium truncate">${p.categoryName}</span>
+              </span>
+              <span class="text-[10px] font-mono text-[#7C8F87] group-hover:text-[#3B4A44] shrink-0">→</span>
+            </a>
+          </li>
+        `).join('');
+      }
+
       const listEl = document.getElementById('projects-list');
       listEl.innerHTML = PROJECTS.map((p, idx) => {
         const thumb = getProjectThumbnail(p);
+        const isPlanThumb = /(floor_plan|ceiling_plan|elevation|detail|_plan\.|\/cad\/|\.svg)/i.test(thumb || '');
         const hoverDrawing = getProjectHoverDrawing(p);
         const activeDrawings = p.drawings.filter(d => d.enabled);
         const rendersCount = p.renders ? p.renders.length : 1;
+        // 기본이 2D 도면이므로 호버 시 별도 3D 렌더(또는 두 번째 활성 도면) 미리보기 제공 (제외된 도면은 절대 미노출)
+        const primaryRender = (p.renders && p.renders.length > 0 && p.renders[0].image && p.renders[0].image !== thumb) ? p.renders[0] : null;
+        const secondaryDrawing = (!primaryRender && activeDrawings.length > 1) ? activeDrawings.find(d => d.image !== thumb) : null;
+        const hoverPreview = primaryRender
+          ? { image: primaryRender.image, label: `🖼️ 3D 렌더 미리보기`, isPlan: /(floor_plan|ceiling_plan|elevation|detail|_plan\.|\/cad\/|\.svg)/i.test(primaryRender.image || '') }
+          : (secondaryDrawing
+              ? { image: secondaryDrawing.image, label: `📐 도면 미리보기 (${secondaryDrawing.title.split(' ')[0]} ${secondaryDrawing.title.split(' ')[1] || ''})`, isPlan: true }
+              : null);
 
         return `
-        <div class="bg-white border border-stone-200 shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12 transition-all hover:border-stone-400">
-          <div 
-            onclick="openModal('${p.id}', 'render', 0)"
-            class="lg:col-span-7 relative aspect-[16/10] bg-stone-950 cursor-pointer group overflow-hidden"
-          >
-            <img
-              src="${thumb}"
-              alt="${p.title}"
-              class="w-full h-full object-cover transition-all duration-700 ease-out sm:group-hover:opacity-30 sm:group-hover:scale-103"
-            />
-            ${hoverDrawing ? `
-              <div class="hidden sm:flex absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none bg-white items-center justify-center p-2 border-2 border-stone-900 shadow-inner">
-                <img 
-                  src="${hoverDrawing.image}" 
-                  alt="도면 투과 미리보기"
-                  class="w-full h-full object-contain"
-                />
-                <span class="absolute bottom-4 right-4 px-3 py-1 text-[11px] uppercase font-mono tracking-widest bg-stone-950 text-white border border-stone-800 font-bold shadow-md">
-                  📐 국가표준 도면 투과 (${hoverDrawing.title.split(' ')[0]} ${hoverDrawing.title.split(' ')[1] || ''})
+        <article id="project-card-${p.id}" class="scroll-mt-16 lg:scroll-mt-6 bg-white border border-[#E4EDE8] shadow-[0_4px_20px_rgba(35,31,29,0.04)] overflow-hidden transition-all hover:border-[#B8C9C1] lg:grid lg:grid-cols-12 items-stretch lg:min-h-[76vh] xl:min-h-[82vh]">
+          <!-- 좌측 대형 룩북 비주얼 프레임 (PC에서 한 화면에 꽉 차는 대형 사이즈) -->
+          <div class="lg:col-span-8 p-2 sm:p-3 bg-[#F7FAF8]/60 border-b lg:border-b-0 lg:border-r border-[#E8F0EC] flex flex-col">
+            <div 
+              onclick="openModal('${p.id}', 'first', 0)"
+              class="relative aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:flex-1 lg:min-h-[540px] bg-white border border-[#DCE8E2] cursor-pointer group overflow-hidden"
+            >
+              <img
+                src="${thumb}"
+                alt="${p.title}"
+                class="w-full h-full ${isPlanThumb ? 'object-contain bg-white p-3 sm:p-5' : 'object-cover'} transition-all duration-700 ease-out ${hoverPreview ? 'sm:group-hover:opacity-25 sm:group-hover:scale-102' : ''}"
+              />
+              ${hoverPreview ? `
+                <div class="hidden sm:flex absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none ${hoverPreview.isPlan ? 'bg-white p-2' : 'bg-stone-950'} items-center justify-center border-2 border-[#3B4A44] shadow-inner">
+                  <img 
+                    src="${hoverPreview.image}" 
+                    alt="${hoverPreview.label}"
+                    class="w-full h-full ${hoverPreview.isPlan ? 'object-contain' : 'object-cover'}"
+                  />
+                  <span class="absolute bottom-4 right-4 px-3 py-1 text-[11px] uppercase font-mono tracking-widest bg-[#3A7D6B] text-[#FFFFFF] font-bold shadow-md">
+                    ${hoverPreview.label}
+                  </span>
+                </div>
+              ` : ''}
+
+              <!-- ⭐️ 이미지 위 단정한 단일 배지: 프로젝트 번호 & 분류 ⭐️ -->
+              <div class="absolute top-3 left-3 z-10 pointer-events-none">
+                <span id="card-badge-${p.id}" class="px-2.5 py-1 text-[11px] sm:text-xs font-mono font-semibold uppercase bg-[#3A7D6B]/90 backdrop-blur-md text-[#FFFFFF] shadow-sm pointer-events-auto">
+                  ${p.number} · ${p.categoryName}
                 </span>
               </div>
-            ` : ''}
-
-            <!-- ⭐️ 이미지 위 단정한 단일 배지: 프로젝트 번호 & 분류 (불필요 배지 전면 제거) ⭐️ -->
-            <div class="absolute top-3 left-3 z-10 pointer-events-none">
-              <span id="card-badge-${p.id}" class="px-2.5 py-1 text-[11px] sm:text-xs font-mono font-semibold uppercase bg-stone-950/90 backdrop-blur-md text-stone-100 shadow-md pointer-events-auto">
-                ${p.number} · ${p.categoryName}
-              </span>
             </div>
           </div>
 
-          <div class="lg:col-span-5 p-5 sm:p-10 flex flex-col justify-between space-y-5 sm:space-y-6">
+          <!-- 우측 룩북 설명 & 도면 바로가기 패널 (작품과 한 화면에 나란히 표시) -->
+          <div class="lg:col-span-4 p-5 sm:p-7 xl:p-9 flex flex-col justify-between gap-6">
             <div class="space-y-4">
-              <div class="flex items-center justify-between flex-wrap gap-2 text-xs font-mono text-stone-500 border-b border-stone-100 pb-2">
-                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                  <span class="px-2 py-0.5 bg-stone-900 text-white font-mono font-bold text-[11px] shadow-sm shrink-0">
-                    순서 #0${idx + 1}
+              <div class="flex items-center justify-between flex-wrap gap-2 text-xs font-mono text-[#6A7D75] border-b border-[#F3F7F5] pb-3">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 bg-[#3A7D6B] text-[#FFFFFF] font-mono font-bold text-[11px] shrink-0">
+                    0${idx + 1}
                   </span>
-                  <span class="text-xs font-mono text-stone-500 font-semibold shrink-0">${p.number}</span>
-                  <span class="text-stone-300">·</span>
-                  <span id="card-tag-${p.id}" class="text-stone-700 font-semibold truncate max-w-[140px] sm:max-w-none">${p.categoryName}</span>
+                  <span class="text-xs font-mono text-[#3A7D6B] font-semibold shrink-0">${p.number}</span>
+                  <span class="text-[#CBD9D2]">·</span>
+                  <span id="card-tag-${p.id}" class="text-[#3B4A44] font-semibold truncate max-w-[140px] sm:max-w-none">${p.categoryName}</span>
                 </div>
-                <div class="flex items-center gap-2">
-                  <span id="card-area-${p.id}" class="px-2 py-0.5 bg-stone-100 border border-stone-300 text-stone-900 font-bold text-[11px] shadow-2xs">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span id="card-area-${p.id}" class="px-2.5 py-0.5 bg-[#F1F6F3] border border-[#DAE4DF] text-[#3B4A44] font-bold text-[11px]">
                     📐 ${p.area}
                   </span>
-                  <span class="shrink-0 text-stone-500">${p.year}</span>
+                  <span class="shrink-0 text-[#6A7D75]">${p.year}</span>
                 </div>
               </div>
 
-              <!-- 프로젝트 관리 액션 툴바 (순서 변경, 명칭/스튜디오 수정, 포트폴리오 제외) -->
-              <div class="editor-only flex items-center justify-between gap-2 flex-wrap bg-stone-50 p-2 border border-stone-200">
+              <!-- 프로젝트 관리 액션 툴바 (편집 모드 전용) -->
+              <div class="editor-only flex items-center justify-between gap-2 flex-wrap bg-[#F7FAF8] p-2.5 border border-[#DDE7E2]">
                 <div class="flex items-center gap-1.5">
-                  <span class="text-[11px] font-mono text-stone-500 font-bold px-1">순서:</span>
-                  <div class="flex items-center bg-white border border-stone-300 p-0.5 shadow-xs">
+                  <span class="text-[11px] font-mono text-[#6E827A] font-bold px-1">순서:</span>
+                  <div class="flex items-center bg-white border border-[#BFCFCA] p-0.5">
                     <button 
                       type="button"
                       onclick="event.stopPropagation(); moveProject('${p.id}', -1)"
                       ${idx === 0 ? 'disabled' : ''}
-                      class="px-2 py-0.5 text-xs font-mono font-bold transition-all flex items-center gap-1 ${idx === 0 ? 'opacity-25 cursor-not-allowed text-stone-400' : 'hover:bg-stone-900 hover:text-white text-stone-800 cursor-pointer'}"
+                      class="px-2 py-0.5 text-xs font-mono font-bold transition-all flex items-center gap-1 ${idx === 0 ? 'opacity-25 cursor-not-allowed text-stone-400' : 'hover:bg-[#3A7D6B] hover:text-white text-[#3B4A44] cursor-pointer'}"
                       title="${idx === 0 ? '가장 첫 번째 프로젝트입니다' : '이 프로젝트를 이전(위) 순서로 이동'}"
                     >
                       <span>▲</span><span>위로</span>
@@ -2347,7 +2894,7 @@
                       type="button"
                       onclick="event.stopPropagation(); moveProject('${p.id}', 1)"
                       ${idx === PROJECTS.length - 1 ? 'disabled' : ''}
-                      class="px-2 py-0.5 text-xs font-mono font-bold transition-all flex items-center gap-1 ${idx === PROJECTS.length - 1 ? 'opacity-25 cursor-not-allowed text-stone-400' : 'hover:bg-stone-900 hover:text-white text-stone-800 cursor-pointer'}"
+                      class="px-2 py-0.5 text-xs font-mono font-bold transition-all flex items-center gap-1 ${idx === PROJECTS.length - 1 ? 'opacity-25 cursor-not-allowed text-stone-400' : 'hover:bg-[#3A7D6B] hover:text-white text-[#3B4A44] cursor-pointer'}"
                       title="${idx === PROJECTS.length - 1 ? '가장 마지막 프로젝트입니다' : '이 프로젝트를 다음(아래) 순서로 이동'}"
                     >
                       <span>아래로</span><span>▼</span>
@@ -2359,7 +2906,7 @@
                   <button 
                     onclick="openUploadModal('${p.id}', 'info')"
                     title="프로젝트 명칭, 공간 분류, 평형 및 기획 콘셉트 실시간 변경"
-                    class="text-xs font-mono font-semibold text-stone-700 hover:text-stone-950 bg-white hover:bg-stone-100 border border-stone-300 px-2.5 py-1 transition-colors flex items-center gap-1 shadow-xs cursor-pointer"
+                    class="text-xs font-mono font-semibold text-[#3B4A44] bg-white hover:bg-[#F3F7F5] border border-[#BFCFCA] px-2.5 py-1 transition-colors flex items-center gap-1 cursor-pointer"
                   >
                     <span>✏️ 명칭 / 설명 수정</span>
                   </button>
@@ -2368,86 +2915,83 @@
                     type="button"
                     onclick="deleteProject('${p.id}')"
                     title="이 프로젝트를 포트폴리오에서 제외(삭제)합니다"
-                    class="text-xs font-mono font-semibold text-rose-600 hover:text-rose-700 bg-white hover:bg-rose-50 border border-stone-300 hover:border-rose-300 px-2.5 py-1 transition-colors flex items-center gap-1 shadow-xs cursor-pointer"
+                    class="text-xs font-mono font-semibold text-rose-600 hover:text-rose-700 bg-white hover:bg-rose-50 border border-[#BFCFCA] hover:border-rose-300 px-2.5 py-1 transition-colors flex items-center gap-1 cursor-pointer"
                   >
                     <span>🗑️ 제외</span>
                   </button>
                 </div>
               </div>
 
-              <!-- 프로젝트 메인 제목 (단독 전폭 배치 + 단어 단위 줄바꿈 break-keep) -->
-              <div>
-                <h3 id="card-title-${p.id}" class="text-2xl sm:text-3xl font-bold tracking-tight text-stone-950 font-display break-keep leading-snug w-full">
+              <!-- 프로젝트 제목 & 콘셉트 -->
+              <div class="space-y-3">
+                <h3 id="card-title-${p.id}" class="text-2xl xl:text-3xl font-bold tracking-tight text-[#3B4A44] font-display break-keep leading-snug w-full">
                   ${p.title}
                 </h3>
+                <p id="card-concept-${p.id}" class="text-[#5E716A] text-sm xl:text-[15.5px] leading-relaxed font-light break-keep">
+                  ${p.concept}
+                </p>
               </div>
 
-              <!-- 기획 콘셉트 설명 (단어 단위 줄바꿈 break-keep) -->
-              <p id="card-concept-${p.id}" class="text-stone-600 text-sm leading-relaxed font-light break-keep">
-                ${p.concept}
-              </p>
-              
-              <!-- ⭐️ [자율 구성된 2D CAD 도면 바로가기 버튼 세트] ⭐️ -->
-              <div class="space-y-1.5 pt-2">
+              <!-- 2D CAD 도면 바로가기 버튼 세트 -->
+              <div class="space-y-2 pt-1">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-mono text-stone-500 font-semibold uppercase">
-                    2D 실시도면 세트 (${activeDrawings.length}종 수록):
+                  <span class="text-xs font-mono text-[#6A7D75] font-semibold uppercase">
+                    2D 실시도면 (${activeDrawings.length}종):
                   </span>
-                  <span class="text-[10px] font-mono text-stone-400">클릭 시 즉시 열람</span>
+                  <span class="text-[10px] font-mono text-[#8CA098]">클릭 시 열람</span>
                 </div>
 
                 ${activeDrawings.length > 0 ? `
-                  <div class="grid grid-cols-2 sm:grid-cols-${Math.min(activeDrawings.length, 4)} gap-1.5">
+                  <div class="grid grid-cols-2 gap-2">
                     ${activeDrawings.map(d => {
                       const icon = d.key === 'floor' ? '📐' : (d.key === 'ceiling' ? '💡' : (d.key === 'elevation' ? '🏛️' : (d.key === 'detail' ? '🔍' : '📄')));
                       const shortTitle = d.title.split(' ')[0] + (d.title.split(' ')[1] ? ' ' + d.title.split(' ')[1] : '');
                       return `
                         <button 
                           onclick="openModal('${p.id}', '${d.id}')" 
-                          class="px-2.5 py-2 bg-stone-50 hover:bg-stone-900 hover:text-white border border-stone-200 text-[11px] font-mono transition-all text-left group flex items-center justify-between"
+                          class="px-2.5 py-2 bg-[#F9FBFA] hover:bg-[#3A7D6B] hover:text-[#FFFFFF] border border-[#DDE7E2] text-[11px] font-mono transition-all text-left group flex items-center justify-between cursor-pointer"
                           title="${d.title} 열람"
                         >
-                          <span class="font-bold block text-stone-800 group-hover:text-white truncate">${icon} ${shortTitle}</span>
-                          <span class="text-stone-400 group-hover:text-stone-200 text-[10px] shrink-0">↗</span>
+                          <span class="font-bold block text-[#3B4A44] group-hover:text-[#FFFFFF] truncate">${icon} ${shortTitle}</span>
+                          <span class="text-[#7C8F87] group-hover:text-[#F3F7F5] text-[10px] shrink-0">↗</span>
                         </button>
                       `;
                     }).join('')}
                   </div>
                 ` : `
-                  <div class="p-3 bg-stone-50 border border-dashed border-stone-300 text-stone-500 font-mono text-xs flex items-center justify-between">
+                  <div class="p-3 bg-[#F9FBFA] border border-dashed border-[#BFCFCA] text-[#6A7D75] font-mono text-xs flex items-center justify-between">
                     <span>현재 포함된 2D 도면이 없습니다.</span>
-                    <button onclick="openUploadModal('${p.id}', 'drawings')" class="text-stone-900 font-bold underline">도면 추가하기</button>
+                    <button onclick="openUploadModal('${p.id}', 'drawings')" class="editor-only text-[#3B4A44] font-bold underline cursor-pointer">도면 추가하기</button>
                   </div>
                 `}
               </div>
             </div>
 
-            <div class="pt-4 border-t border-stone-200 space-y-4">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-mono text-stone-500">사용 툴:</span>
-                <div class="flex flex-wrap gap-1">
-                  ${p.tools.map(t => `<span class="px-2 py-0.5 font-mono bg-stone-100 text-stone-700 text-[11px]">${t}</span>`).join('')}
-                </div>
+            <!-- 하단 사용 툴 & 뷰어 열기 버튼 -->
+            <div class="pt-4 border-t border-[#F3F7F5] space-y-3">
+              <div class="flex items-center flex-wrap gap-1.5 text-xs">
+                <span class="font-mono text-[#6A7D75] mr-1">Tools:</span>
+                ${p.tools.map(t => `<span class="px-2 py-0.5 font-mono bg-[#F1F6F3] border border-[#E3EEE9] text-[#4F615A] text-[11px]">${t}</span>`).join('')}
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="flex flex-col sm:flex-row lg:flex-col gap-2">
                 <button
-                  onclick="openModal('${p.id}', 'render', 0)"
-                  class="viewer-expand w-full py-3.5 bg-stone-950 text-white text-xs font-semibold uppercase tracking-wider hover:bg-stone-800 transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+                  onclick="openModal('${p.id}', 'first', 0)"
+                  class="w-full px-4 py-2.5 bg-[#3A7D6B] text-[#FFFFFF] text-xs font-semibold uppercase tracking-wider hover:bg-[#3A7D6B] transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span>3D 렌더 &amp; 2D 도면 뷰어</span>
+                  <span>도면 &amp; 렌더 자세히 보기</span>
                   <span>→</span>
                 </button>
                 <button
                   onclick="openUploadModal('${p.id}')"
-                  class="editor-only w-full py-3.5 bg-stone-100 hover:bg-stone-200 text-stone-900 border border-stone-300 text-xs font-mono font-bold tracking-tight transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+                  class="editor-only w-full px-4 py-2 bg-[#F3F7F5] hover:bg-[#E3EEE9] text-[#3B4A44] border border-[#A5B9B0] text-xs font-mono font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                   title="3D 렌더 다중 등록 및 2D 캐드 도면 자율 추가/빼기를 관리합니다"
                 >
-                  <span>⚙️ 도면 추가/제외 &amp; 렌더 관리</span>
+                  <span>⚙️ 도면/렌더 관리</span>
                 </button>
               </div>
             </div>
           </div>
-        </div>
+        </article>
         `;
       }).join('');
     }
@@ -2558,7 +3102,7 @@
                 const startPg = projectStartPages[p.id] || (3 + idx * 4);
                 const rendersCount = (p.renders && p.renders.length > 0) ? p.renders.length : 1;
                 const drawingsCount = (p.drawings || []).filter(d => d.enabled).length;
-                const thumbImg = (p.renders && p.renders[0]?.image) || p.thumbnail || '';
+                const thumbImg = getProjectThumbnail(p) || p.thumbnail || '';
                 const categoryShort = ((p.categoryName || '').split('·')[0] || '').trim();
 
                 return `
@@ -2573,11 +3117,11 @@
                       </div>
 
                       <!-- 16:10 와이드 썸네일 프리뷰 이미지 -->
-                      <div class="w-full aspect-[16/10] bg-stone-950 border border-stone-200 overflow-hidden mb-2">
+                      <div class="w-full aspect-[16/10] bg-white border border-stone-200 overflow-hidden mb-2 p-1">
                         <img 
                           src="${thumbImg}" 
                           alt="${p.title}" 
-                          class="w-full h-full object-cover" 
+                          class="w-full h-full object-contain" 
                         />
                       </div>
 
@@ -2685,7 +3229,7 @@
             <!-- 하단 정보 바 -->
             <div class="border-t border-stone-300 pt-2 flex justify-between items-center text-xs font-mono text-stone-600">
               <div class="text-[11px] text-stone-500">
-                Logic in Design, Precision in Drafting · 총 <strong>${PROJECTS.length}</strong>개 엄선 프로젝트 수록
+                ${portfolioSubtitle} · 총 <strong>${PROJECTS.length}</strong>개 엄선 프로젝트 수록
               </div>
               <div class="text-[11px]">
                 지원자: <strong class="text-stone-900">${applicantName}</strong>
@@ -2694,59 +3238,12 @@
           </div>
         `);
 
-        // 3. 프로젝트별 3D 투시도 (1페이지 1장 대형) & 2D CAD 실시도면 (1페이지 1장 대형)
+        // 3. 프로젝트별 2D CAD 실시도면 (우선, 1페이지 1장 대형) & 3D 투시도 (1페이지 1장 대형)
         PROJECTS.forEach(p => {
           const renders = (p.renders && p.renders.length > 0) ? p.renders : [{ image: p.thumbnail, title: '메인 투시도' }];
           const activeDrawings = (p.drawings || []).filter(d => d.enabled);
 
-          // (A) 3D 투시도 대형 전용 페이지 (렌더컷당 1페이지)
-          renders.forEach((r, rIdx) => {
-            currentPage++;
-            const isLast = (currentPage === totalPages);
-            htmlPages.push(`
-              <div 
-                class="print-card-page" 
-                ${isLast ? 'style="page-break-after: avoid; break-after: avoid;"' : 'style="page-break-after: always; break-after: page;"'}
-              >
-                <!-- 상단 헤더 -->
-                <div class="border-b border-stone-900 pb-1.5 flex justify-between items-center text-xs font-mono">
-                  <div class="flex items-center gap-2.5">
-                    <span class="bg-stone-900 text-white px-2 py-0.5 font-bold">${p.number}</span>
-                    <span class="font-bold text-sm text-stone-950 font-display">${p.title}</span>
-                    <span class="text-stone-500">(${p.categoryName})</span>
-                    <span class="text-stone-300">|</span>
-                    <span class="bg-stone-800 text-white text-[10px] px-1.5 py-0.5 font-semibold">3D 공간 투시도 #${rIdx + 1}</span>
-                    <span class="text-stone-900 font-bold">${r.title || '하이퍼리얼 렌더링'}</span>
-                  </div>
-                  <div class="text-stone-700 font-bold font-mono">
-                    PAGE ${String(currentPage).padStart(2, '0')} / ${String(totalPages).padStart(2, '0')}
-                  </div>
-                </div>
-
-                <!-- 중앙 대형 3D 이미지 영역 (154mm 고해상도 전체 채움 - 16:9 와이드스크린 꽉 채움) -->
-                <div class="my-1.5 bg-stone-950 border border-stone-800 flex items-center justify-center overflow-hidden" style="height: 154mm;">
-                  <img src="${r.image}" alt="${r.title || p.title}" class="w-full h-full object-cover" />
-                </div>
-
-                <!-- 하단 정보 바 -->
-                <div class="border-t border-stone-300 pt-1.5 flex justify-between items-center text-xs font-mono text-stone-600">
-                  <div class="flex items-center gap-3 text-[10.5px]">
-                    <span class="text-stone-900 font-bold">기획 콘셉트:</span>
-                    <span class="font-sans font-light text-stone-800 truncate max-w-xl">${p.concept || ''}</span>
-                  </div>
-                  <div class="flex items-center gap-3 text-[10px] text-stone-500 shrink-0">
-                    <span>면적: <strong>${p.area || '-'}</strong></span>
-                    <span>|</span>
-                    <span>활용 소프트웨어: <strong>${(p.tools || []).slice(0, 3).join(', ')}</strong></span>
-                    <span>|</span>
-                    <span>지원자: <strong>${applicantName}</strong></span>
-                  </div>
-                </div>
-              </div>
-            `);
-          });
-
-          // (B) 2D CAD 실시도면 대형 전용 페이지 (도면당 1페이지)
+          // (A) 2D CAD 실시도면 대형 전용 페이지 (도면당 1페이지 · 도면 우선 출력)
           activeDrawings.forEach((d, dIdx) => {
             currentPage++;
             const isLast = (currentPage === totalPages);
@@ -2785,6 +3282,54 @@
                     <span>축척: <strong>${d.scale || 'SCALE N.S'}</strong></span>
                     <span>|</span>
                     <span>도면 식별코드: <strong>${d.id || `DWG-${dIdx + 1}`}</strong></span>
+                    <span>|</span>
+                    <span>지원자: <strong>${applicantName}</strong></span>
+                  </div>
+                </div>
+              </div>
+            `);
+          });
+
+          // (B) 3D 투시도 대형 전용 페이지 (렌더컷당 1페이지)
+          renders.forEach((r, rIdx) => {
+            currentPage++;
+            const isLast = (currentPage === totalPages);
+            const isPlanRender = /(floor_plan|ceiling_plan|elevation|detail|_plan\.|\/cad\/|\.svg)/i.test(r.image || '');
+            htmlPages.push(`
+              <div 
+                class="print-card-page" 
+                ${isLast ? 'style="page-break-after: avoid; break-after: avoid;"' : 'style="page-break-after: always; break-after: page;"'}
+              >
+                <!-- 상단 헤더 -->
+                <div class="border-b border-stone-900 pb-1.5 flex justify-between items-center text-xs font-mono">
+                  <div class="flex items-center gap-2.5">
+                    <span class="bg-stone-900 text-white px-2 py-0.5 font-bold">${p.number}</span>
+                    <span class="font-bold text-sm text-stone-950 font-display">${p.title}</span>
+                    <span class="text-stone-500">(${p.categoryName})</span>
+                    <span class="text-stone-300">|</span>
+                    <span class="bg-stone-800 text-white text-[10px] px-1.5 py-0.5 font-semibold">3D 공간 투시도 #${rIdx + 1}</span>
+                    <span class="text-stone-900 font-bold">${r.title || '하이퍼리얼 렌더링'}</span>
+                  </div>
+                  <div class="text-stone-700 font-bold font-mono">
+                    PAGE ${String(currentPage).padStart(2, '0')} / ${String(totalPages).padStart(2, '0')}
+                  </div>
+                </div>
+
+                <!-- 중앙 대형 3D 이미지 영역 (154mm 고해상도 전체 채움) -->
+                <div class="my-1.5 ${isPlanRender ? 'bg-white border border-stone-300 p-2' : 'bg-stone-950 border border-stone-800'} flex items-center justify-center overflow-hidden" style="height: 154mm;">
+                  <img src="${r.image}" alt="${r.title || p.title}" class="w-full h-full ${isPlanRender ? 'object-contain' : 'object-cover'}" />
+                </div>
+
+                <!-- 하단 정보 바 -->
+                <div class="border-t border-stone-300 pt-1.5 flex justify-between items-center text-xs font-mono text-stone-600">
+                  <div class="flex items-center gap-3 text-[10.5px]">
+                    <span class="text-stone-900 font-bold">기획 콘셉트:</span>
+                    <span class="font-sans font-light text-stone-800 truncate max-w-xl">${p.concept || ''}</span>
+                  </div>
+                  <div class="flex items-center gap-3 text-[10px] text-stone-500 shrink-0">
+                    <span>면적: <strong>${p.area || '-'}</strong></span>
+                    <span>|</span>
+                    <span>활용 소프트웨어: <strong>${(p.tools || []).slice(0, 3).join(', ')}</strong></span>
                     <span>|</span>
                     <span>지원자: <strong>${applicantName}</strong></span>
                   </div>
@@ -3652,12 +4197,12 @@
     function updateLandingWebDOM() {
       const badgeEl = document.getElementById('web-hero-badge');
       if (badgeEl) {
-        badgeEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600"></span><span>${LANDING_DATA.heroBadge || 'Junior Interior Architect & Spatial Designer Portfolio'}</span>`;
+        badgeEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#3A7D6B]"></span><span>${LANDING_DATA.heroBadge || '김태랑 · 신입 실내건축 디자이너 포트폴리오'}</span>`;
       }
       const title1El = document.getElementById('web-hero-title1');
-      if (title1El) title1El.innerText = LANDING_DATA.heroTitleLine1 || 'Logic in Design,';
+      if (title1El) title1El.innerText = LANDING_DATA.heroTitleLine1 || 'Design with Concept,';
       const title2El = document.getElementById('web-hero-title2');
-      if (title2El) title2El.innerText = LANDING_DATA.heroTitleLine2 || 'Precision in Drafting.';
+      if (title2El) title2El.innerText = LANDING_DATA.heroTitleLine2 || 'Build with Care.';
 
       const descEl = document.getElementById('web-hero-desc');
       if (descEl) descEl.innerText = LANDING_DATA.heroDesc || '';
@@ -3665,10 +4210,11 @@
       const secTitleEl = document.getElementById('portfolio-section-title');
       if (secTitleEl) {
         const pCount = PROJECTS.length;
-        secTitleEl.innerText = LANDING_DATA.projectSectionTitle ? `${pCount} ${LANDING_DATA.projectSectionTitle}` : `${pCount} Selected Masterpieces`;
+        const rawSecTitle = LANDING_DATA.projectSectionTitle || 'Selected Projects';
+        secTitleEl.innerText = /[가-힣]/.test(rawSecTitle) ? `${rawSecTitle} (${pCount})` : `${pCount} ${rawSecTitle}`;
       }
       const secBadgeEl = document.getElementById('web-portfolio-badge');
-      if (secBadgeEl) secBadgeEl.innerText = LANDING_DATA.projectSectionBadge || 'Core Works';
+      if (secBadgeEl) secBadgeEl.innerText = LANDING_DATA.projectSectionBadge || 'Works 01–04';
     }
 
     async function resetAllResumeData() {
@@ -3690,11 +4236,17 @@
     }
 
     function updateResumeWebDOM() {
-      // 1. 프로필 성명 및 타이틀
+      // 1. 프로필 성명 및 타이틀 (메인 + 좌측 사이드바 + 모바일 헤더 동시 동기화)
       const nameEl = document.getElementById('web-profile-name');
       if (nameEl) {
-        nameEl.innerHTML = `${RESUME_DATA.name || '지원자'} <span id="web-profile-title" class="text-base font-normal text-stone-500 font-sans">| ${RESUME_DATA.title || 'Junior Interior Designer'}</span>`;
+        nameEl.innerHTML = `${RESUME_DATA.name || '지원자'} <span id="web-profile-title" class="text-base font-normal text-[#6E827A] font-sans">| ${RESUME_DATA.title || '신입 실내건축 디자이너'}</span>`;
       }
+      const sideNameEl = document.getElementById('sidebar-name');
+      if (sideNameEl) sideNameEl.innerText = RESUME_DATA.name || '김태랑';
+      const sideTitleEl = document.getElementById('sidebar-title');
+      if (sideTitleEl) sideTitleEl.innerText = RESUME_DATA.title || '신입 실내건축 디자이너';
+      const mobNameEl = document.getElementById('mobile-header-name');
+      if (mobNameEl) mobNameEl.innerText = RESUME_DATA.name || '김태랑';
 
       // 2. 프로필 소개글
       const introEl = document.getElementById('web-profile-intro');
@@ -3702,15 +4254,33 @@
         introEl.innerText = `“${RESUME_DATA.intro || ''}”`;
       }
 
-      // 3. 소프트웨어 역량 바
+      // 3. 소프트웨어 역량 바 (메인 + 좌측 사이드바 동시 동기화)
       const swEl = document.getElementById('web-profile-software');
       if (swEl && RESUME_DATA.software) {
         swEl.innerHTML = RESUME_DATA.software.map(s => `
-          <div class="bg-white p-2.5 border border-stone-200">
+          <div class="bg-white p-2.5 border border-[#DDE7E2]">
             <div class="flex justify-between font-mono mb-1"><span>${s.name}</span><span class="font-bold">${s.level}%</span></div>
-            <div class="w-full bg-stone-100 h-1.5"><div class="bg-stone-900 h-1.5" style="width: ${s.level}%"></div></div>
+            <div class="w-full bg-[#E3EEE9] h-1.5"><div class="bg-[#3A7D6B] h-1.5" style="width: ${s.level}%"></div></div>
           </div>
         `).join('');
+      }
+      const sideSwEl = document.getElementById('sidebar-software');
+      if (sideSwEl && RESUME_DATA.software) {
+        sideSwEl.innerHTML = RESUME_DATA.software.map(s => `
+          <span class="px-2 py-0.5 bg-[#FFFFFF]/80 border border-[#D3DFD9] text-[#4F615A]">${s.name}</span>
+        `).join('');
+      }
+      const sidePhoneEl = document.getElementById('sidebar-phone');
+      if (sidePhoneEl) {
+        const phone = RESUME_DATA.phone || '010-2726-4802';
+        sidePhoneEl.innerText = phone;
+        sidePhoneEl.href = `tel:${phone}`;
+      }
+      const sideEmailEl = document.getElementById('sidebar-email');
+      if (sideEmailEl) {
+        const email = RESUME_DATA.email || 'xofkd0309@gmail.com';
+        sideEmailEl.innerText = email;
+        sideEmailEl.href = `mailto:${email}`;
       }
 
       // 4. 학력 및 멘토링
@@ -3784,7 +4354,7 @@
       }
     }
 
-    function openModal(projectId, initialView = 'render', renderIndex = 0) {
+    function openModal(projectId, initialView = 'first', renderIndex = 0) {
       const p = PROJECTS.find(item => item.id === projectId);
       if (!p) return;
       currentActiveProject = p;
@@ -3976,7 +4546,8 @@
       const applyViewData = () => {
         imgEl.src = item.image;
         if (item.mediaType === '3d') {
-          imgEl.className = "w-full h-full object-contain md:object-cover";
+          const isPlanImage = /(floor_plan|ceiling_plan|elevation|detail|_plan\.|\/cad\/|\.svg)/i.test(item.image || '');
+          imgEl.className = isPlanImage ? "w-full h-full object-contain bg-white p-2 sm:p-4" : "w-full h-full object-contain md:object-cover";
           // ⭐️ 노란색 대표 썸네일 박스 전면 제거 (오직 감상용 단정한 모노크롬 텍스트만 유지) ⭐️
           if (isEditorMode && !item.isPrimary) {
             tagEl.innerHTML = `<span>🖼️ 3D Perspective (${item.renderIndex + 1}/${rendersCount})</span> <button type="button" onclick="setPrimaryFromViewer()" class="bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-600 font-mono text-[10px] px-2 py-0.5 shadow-sm transition-all cursor-pointer flex items-center gap-1" title="이 렌더를 대표 메인 썸네일로 지정">대표로 지정</button>`;
@@ -4048,7 +4619,9 @@
       if (mediaList.length === 0) return;
 
       let targetIdx = 0;
-      if (mode === 'render') {
+      if (mode === 'first') {
+        targetIdx = 0;
+      } else if (mode === 'render') {
         targetIdx = mediaList.findIndex(m => m.mediaType === '3d' && m.renderIndex === renderIndex);
         if (targetIdx === -1) targetIdx = 0;
       } else {
@@ -7331,7 +7904,8 @@ ${sourceText || '(초안 없음. 해당 항목에 어울리는 최상의 실무 
       const titleEl = document.getElementById('portfolio-section-title');
 
       if (titleEl) {
-        titleEl.innerText = LANDING_DATA.projectSectionTitle ? `${PROJECTS.length} ${LANDING_DATA.projectSectionTitle}` : `${PROJECTS.length} Selected Masterpieces`;
+        const rawSecTitle = LANDING_DATA.projectSectionTitle || 'Selected Projects';
+        titleEl.innerText = /[가-힣]/.test(rawSecTitle) ? `${rawSecTitle} (${PROJECTS.length})` : `${PROJECTS.length} ${rawSecTitle}`;
       }
       const badgeEl = document.getElementById('web-portfolio-badge');
       if (badgeEl && LANDING_DATA.projectSectionBadge) {
