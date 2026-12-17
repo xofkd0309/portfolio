@@ -1724,6 +1724,65 @@
     </div>
   </div>
 
+  <!-- 🔒 [이력서·자소서 다운로드 비밀번호 인증 모달] 🔒 -->
+  <div
+    id="resume-password-modal"
+    onclick="if (event.target === this) closeResumePasswordModal();"
+    class="fixed inset-0 z-[100] hidden items-center justify-center bg-stone-950/60 backdrop-blur-xs p-4"
+  >
+    <div class="bg-white border border-[#DDE7E2] shadow-2xl w-full max-w-sm p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-[#E8F0EC] pb-3">
+        <div>
+          <span class="text-[10px] font-mono uppercase tracking-[0.2em] text-[#3A7D6B] font-semibold block">Protected Document</span>
+          <h3 class="text-base font-bold text-[#3B4A44] font-display mt-0.5">🔒 이력서·자소서 다운로드 인증</h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeResumePasswordModal()"
+          class="text-stone-400 hover:text-stone-700 text-lg leading-none px-1 cursor-pointer"
+          aria-label="닫기"
+        >✕</button>
+      </div>
+
+      <p class="text-xs text-[#4F615A] leading-relaxed">
+        개인정보 보호를 위해 비밀번호를 입력해야 이력서 및 자기소개서를 다운로드할 수 있습니다.
+      </p>
+
+      <form onsubmit="submitResumePassword(event)" class="space-y-3">
+        <div>
+          <input
+            type="password"
+            id="resume-password-input"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="비밀번호 입력"
+            oninput="document.getElementById('resume-password-error').classList.add('hidden')"
+            class="w-full px-3 py-2.5 bg-[#F7FAF8] border border-[#B8C9C1] focus:bg-white focus:border-[#3A7D6B] focus:outline-none text-sm font-mono tracking-widest text-center text-[#3B4A44]"
+          />
+          <p id="resume-password-error" class="hidden text-[11px] text-red-600 font-medium mt-1.5 text-center">
+            ❌ 비밀번호가 올바르지 않습니다. 다시 확인해 주세요.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button
+            type="button"
+            onclick="closeResumePasswordModal()"
+            class="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold transition-colors cursor-pointer"
+          >
+            취소
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2 bg-[#3A7D6B] hover:bg-[#2D6657] text-white text-xs font-semibold tracking-wider transition-colors shadow-sm cursor-pointer"
+          >
+            확인 및 다운로드
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- 알림 토스트 (Toast) -->
   <div id="upload-toast" class="fixed bottom-6 right-6 z-50 bg-stone-900 text-white px-4 py-3 rounded shadow-2xl border border-stone-700 text-xs font-mono hidden items-center gap-2">
     <span id="upload-toast-message">✅ 도면이 성공적으로 적용되었습니다.</span>
@@ -2997,9 +3056,77 @@
     }
 
     // ========================================================
+    // 🔒 [이력서·자소서 다운로드 비밀번호 인증 엔진] 🔒
+    // ========================================================
+    const RESUME_DOWNLOAD_PIN_HASH = "2a720903";
+
+    function hashResumePin(pin) {
+      let v = 2166136261;
+      for (let i = 0; i < pin.length; i++) {
+        v ^= pin.charCodeAt(i);
+        v = Math.imul(v, 16777619);
+      }
+      return (v >>> 0).toString(16);
+    }
+
+    function openResumePasswordModal() {
+      const modal = document.getElementById('resume-password-modal');
+      const input = document.getElementById('resume-password-input');
+      const errorEl = document.getElementById('resume-password-error');
+      if (!modal || !input) return;
+      input.value = '';
+      if (errorEl) errorEl.classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeResumePasswordModal() {
+      const modal = document.getElementById('resume-password-modal');
+      const input = document.getElementById('resume-password-input');
+      if (input) input.value = '';
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function submitResumePassword(event) {
+      if (event) event.preventDefault();
+      const input = document.getElementById('resume-password-input');
+      const errorEl = document.getElementById('resume-password-error');
+      const entered = (input ? input.value : '').trim();
+
+      if (hashResumePin(entered) === RESUME_DOWNLOAD_PIN_HASH) {
+        closeResumePasswordModal();
+        generatePDF('resume', true);
+      } else {
+        if (errorEl) errorEl.classList.remove('hidden');
+        if (input) {
+          input.focus();
+          input.select();
+        }
+      }
+    }
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        const modal = document.getElementById('resume-password-modal');
+        if (modal && !modal.classList.contains('hidden')) {
+          closeResumePasswordModal();
+        }
+      }
+    });
+
+    // ========================================================
     // ⭐️ [A4 다권 구성 PDF 생성 엔진: 단독 대형 뷰 & 충실한 1장 이력서] ⭐️
     // ========================================================
-    function generatePDF(type) {
+    function generatePDF(type, bypassPassword = false) {
+      if (type === 'resume' && !bypassPassword) {
+        openResumePasswordModal();
+        return;
+      }
+
       const printArea = document.getElementById('print-area');
       const dynamicStyle = document.getElementById('dynamic-print-style');
       
